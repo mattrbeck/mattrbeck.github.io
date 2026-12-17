@@ -21,6 +21,8 @@
   --winter-fill-4: #b9cbe0;
   --winter-ridge-stroke: #3c5472;
   --winter-accent: #274a6e;
+  --winter-pile-front: #ffffff;
+  --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%23c8d8ea'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%23ffffff'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%239cb4cf' stroke-opacity='0.48' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,6 +40,8 @@
     --winter-fill-4: #223852;
     --winter-ridge-stroke: #b9d2ee;
     --winter-accent: #8cbce8;
+    --winter-pile-front: #2c4866;
+    --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%231e344c'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23b9d2ee' stroke-opacity='0.38' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%232c4866'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%23e8f3ff' stroke-opacity='0.88' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   }
 }
 
@@ -77,9 +81,35 @@ body:not(:has(.ride-backdrop)) .header {
   background-size: 100% 100vh;
 }
 
+/* Size subpage canvases to the large viewport height (100lvh) pinned to the
+   top so mobile browsers' collapsing URL bar doesn't reallocate/jump them. */
+body:not(:has(.ride-backdrop)) .winter-canvas {
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100lvh;
+}
+
 body:not(:has(.ride-backdrop)) .winter-canvas--snow {
   z-index: 1;
   opacity: 0.78;
+}
+
+/* Pure-CSS bottom snowdrift pinned by the browser compositor so it glides
+   smoothly with iOS Safari's URL bar (the extra 64px skirt prevents a gap
+   during fast overscroll / toolbar transitions). */
+body:not(:has(.ride-backdrop))::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 -64px 0;
+  height: calc(112px + env(safe-area-inset-bottom, 0px));
+  background-image:
+    var(--winter-pile-image),
+    linear-gradient(var(--winter-pile-front) 0 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 47px;
+  background-size: 100% 48px, 100% calc(100% - 47px);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .ride-backdrop {
@@ -195,7 +225,8 @@ body:not(:has(.ride-backdrop)) .winter-canvas--snow {
 
 @media (forced-colors: active) {
   .winter-canvas,
-  .santa-hat {
+  .santa-hat,
+  body:not(:has(.ride-backdrop))::after {
     display: none;
   }
 }

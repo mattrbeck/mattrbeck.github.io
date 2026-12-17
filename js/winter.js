@@ -1,8 +1,9 @@
 // Temporary winter/Christmas theme ("Snowy Ridges" + Santa hat).
 // On the homepage, samples the live Strava .ride-line SVG curves so snowdrifts
 // and pine trees follow whatever rides are currently rendered. On subpages
-// without .ride-backdrop, renders the matching sky, lighter snow behind the
-// content, and a gentle accumulating snow pile along the bottom edge.
+// without .ride-backdrop, renders the matching sky and lighter snow behind the
+// content (the bottom snow pile itself is pure CSS in css/winter.css so it
+// tracks mobile browser chrome smoothly without JS resize jumps).
 // Respects prefers-reduced-motion (static scene, no animation loop) and pauses
 // while the tab is hidden. To remove after the season: delete js/winter.js and
 // css/winter.css, and remove the two winter lines from the 5 HTML pages.
@@ -120,22 +121,6 @@
   const ridgeCount = ridges ? ridges.count : 0;
   const snowDepth = Array.from({ length: ridgeCount }, () => new Float32Array(COLS));
 
-  // Subpage bottom snow pile (used when there is no .ride-backdrop on the page)
-  const pile = ridges ? null : new Float32Array(COLS);
-  const pileBack = ridges ? null : new Float32Array(COLS);
-  const pileCap = (nx) => {
-    const edge = Math.pow(Math.abs(nx - 0.5) * 2, 1.65);
-    return 20 + edge * 26;
-  };
-  if (pile) {
-    for (let c = 0; c < COLS; c++) {
-      const nx = c / (COLS - 1);
-      const edge = Math.pow(Math.abs(nx - 0.5) * 2, 1.55);
-      pile[c] = 11 + edge * 18 + Math.sin(nx * 12 + 0.6) * 3.6 + Math.sin(nx * 27) * 1.4;
-      pileBack[c] = 18 + edge * 24 + Math.sin(nx * 9 + 2.2) * 4.8 + Math.cos(nx * 19) * 1.8;
-    }
-  }
-
   if (ridges) {
     for (let r = 0; r < ridgeCount; r++) {
       const cap = MAX_DEPTH[r] ?? 5;
@@ -167,8 +152,8 @@
     base: 0.25 + seeded(i, 6) * 0.55,
   }));
 
-  let width = window.innerWidth;
-  let height = window.innerHeight;
+  let width = skyCanvas.clientWidth || window.innerWidth;
+  let height = skyCanvas.clientHeight || window.innerHeight;
   let dpr = Math.min(2, window.devicePixelRatio || 1);
   let svgRect = ridges ? ridges.svg.getBoundingClientRect() : null;
   const mainEl = document.querySelector(".main-content");
@@ -419,29 +404,6 @@
           row[c] += ((row[c - 1] + row[c + 1]) * 0.5 - row[c]) * 0.03;
         }
       }
-      if (pile) {
-        for (let c = 1; c < COLS - 1; c++) {
-          pile[c] += ((pile[c - 1] + pile[c + 1]) * 0.5 - pile[c]) * 0.025;
-        }
-        if (pointer.active && pointer.y > height - 48) {
-          const center = Math.round(Math.min(1, Math.max(0, pointer.x / Math.max(1, width))) * (COLS - 1));
-          for (let k = -4; k <= 4; k++) {
-            const idx = center + k;
-            if (idx < 0 || idx >= COLS || pile[idx] <= 3) continue;
-            const shed = (1 - Math.abs(k) / 5) * 0.45 * dt * 20;
-            pile[idx] = Math.max(3, pile[idx] - shed);
-            if (Math.random() < 0.25 && cascades.length < 220) {
-              cascades.push({
-                x: (idx / (COLS - 1)) * width,
-                y: height - pile[idx],
-                vx: pointer.vx * 0.1 + (Math.random() - 0.5) * 45,
-                vy: -24 - Math.random() * 48,
-                r: 1.0 + Math.random() * 1.4, life: 0.7 + Math.random() * 0.7, maxLife: 1.4,
-              });
-            }
-          }
-        }
-      }
 
       const wind = Math.sin(elapsed * 0.32) * 14 + (pointer.active ? (pointer.x / width - 0.5) * 16 : 0);
       for (let i = 0; i < flakes.length; i++) {
@@ -498,21 +460,6 @@
               settled = true;
               break;
             }
-          }
-        }
-        if (!settled && pile && f.vy > 0) {
-          const nx = Math.min(1, Math.max(0, f.x / Math.max(1, width)));
-          const col = Math.round(nx * (COLS - 1));
-          if (f.y >= height - pile[col] && Math.random() < 0.45) {
-            const cap = pileCap(nx);
-            const amt = 0.4 + f.r * 0.18;
-            for (let k = -2; k <= 2; k++) {
-              const idx = col + k;
-              if (idx >= 0 && idx < COLS) {
-                pile[idx] = Math.min(cap, pile[idx] + amt * (k === 0 ? 1 : Math.abs(k) === 1 ? 0.6 : 0.25));
-              }
-            }
-            settled = true;
           }
         }
         if (settled || f.y > height + 10) flakes[i] = spawnFlake(false);
@@ -613,40 +560,6 @@
         }
         g.restore();
       }
-    } else if (pile) {
-      const drawDrift = (row, fill, stroke) => {
-        g.beginPath();
-        g.moveTo(0, height + 2);
-        for (let c = 0; c < COLS; c++) {
-          g.lineTo((c / (COLS - 1)) * width, height - row[c]);
-        }
-        g.lineTo(width, height + 2);
-        g.closePath();
-        g.fillStyle = fill;
-        g.fill();
-        if (stroke) {
-          g.beginPath();
-          for (let c = 0; c < COLS; c++) {
-            const x = (c / (COLS - 1)) * width;
-            const y = height - row[c];
-            if (c === 0) g.moveTo(x, y);
-            else g.lineTo(x, y);
-          }
-          g.strokeStyle = stroke;
-          g.lineWidth = 1.5;
-          g.stroke();
-        }
-      };
-      drawDrift(
-        pileBack,
-        isDark ? "rgba(30, 52, 76, 0.94)" : "rgba(196, 214, 234, 0.88)",
-        isDark ? "rgba(185, 210, 238, 0.36)" : "rgba(255, 255, 255, 0.8)"
-      );
-      drawDrift(
-        pile,
-        isDark ? "rgba(44, 72, 102, 0.97)" : "rgba(255, 255, 255, 0.98)",
-        isDark ? "rgba(232, 243, 255, 0.9)" : "rgba(138, 164, 194, 0.42)"
-      );
     }
 
     g.fillStyle = isDark ? "rgba(238, 246, 255, 0.9)" : "rgba(255, 255, 255, 0.96)";
@@ -689,15 +602,21 @@
     }
   }
 
-  function resize() {
-    const prevW = width || window.innerWidth;
-    width = window.innerWidth;
-    height = window.innerHeight;
-    if (prevW > 0 && prevW !== width) {
-      const ratio = width / prevW;
+  function resize(force = false) {
+    const nextW = skyCanvas.clientWidth || window.innerWidth;
+    const nextH = skyCanvas.clientHeight || window.innerHeight;
+    const nextDpr = Math.min(2, window.devicePixelRatio || 1);
+    // On subpages the canvases use height: 100lvh, so mobile URL-bar collapse
+    // leaves their dimensions unchanged — skip reallocating and clearing them.
+    if (!force && nextW === width && nextH === height && nextDpr === dpr) return;
+
+    if (width > 0 && width !== nextW) {
+      const ratio = nextW / width;
       for (const f of flakes) f.x *= ratio;
     }
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    width = nextW;
+    height = nextH;
+    dpr = nextDpr;
     skyCanvas.width = snowCanvas.width = Math.round(width * dpr);
     skyCanvas.height = snowCanvas.height = Math.round(height * dpr);
     if (ridges) svgRect = ridges.svg.getBoundingClientRect();
@@ -729,10 +648,10 @@
     }
   }
 
-  resize();
+  resize(true);
   syncLoop();
 
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => resize(false));
   document.addEventListener("visibilitychange", syncLoop);
   darkMql.addEventListener("change", () => render(0));
   motionMql.addEventListener("change", () => {
