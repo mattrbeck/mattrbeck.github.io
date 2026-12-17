@@ -46,12 +46,15 @@
 }
 
 body {
+  background-color: var(--winter-sky-top);
   background-image: linear-gradient(
     to bottom,
     var(--winter-sky-top) 0%,
     var(--winter-sky-mid) 66%
   );
   background-attachment: fixed;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 .personal-info {
@@ -67,7 +70,7 @@ body {
    content/iframes, blend the sticky header seamlessly into the sky gradient,
    and leave breathing room above the bottom snow pile. */
 body:not(:has(.ride-backdrop)) .main-content {
-  padding-bottom: 3.25em;
+  padding-bottom: calc(3.25em + env(safe-area-inset-bottom, 0px));
 }
 
 body:not(:has(.ride-backdrop)) .header {
@@ -95,26 +98,57 @@ body:not(:has(.ride-backdrop)) .winter-canvas--snow {
 }
 
 /* Pure-CSS bottom snowdrift pinned by the browser compositor so it glides
-   smoothly with iOS Safari's URL bar (the extra 64px skirt prevents a gap
-   during fast overscroll / toolbar transitions). */
+   smoothly with iOS Safari's URL bar. Split into a solid-background-color
+   skirt docked to bottom: 0 (so Safari's bottom-bar sampler and safe area
+   continue --winter-pile-front all the way to the screen edge, with a downward
+   shadow covering fast toolbar transitions) and the 48px SVG wave anchored
+   right above the safe area so the crest line stays put. */
+body:not(:has(.ride-backdrop))::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: calc(10px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--winter-pile-front);
+  box-shadow: 0 60px 0 60px var(--winter-pile-front);
+  pointer-events: none;
+  z-index: 2;
+}
+
 body:not(:has(.ride-backdrop))::after {
   content: "";
   position: fixed;
-  inset: auto 0 -64px 0;
-  height: calc(112px + env(safe-area-inset-bottom, 0px));
-  background-image:
-    var(--winter-pile-image),
-    linear-gradient(var(--winter-pile-front) 0 100%);
-  background-repeat: no-repeat;
-  background-position: 0 0, 0 47px;
-  background-size: 100% 48px, 100% calc(100% - 47px);
+  inset: auto 0 env(safe-area-inset-bottom, 0px) 0;
+  height: 48px;
+  background: var(--winter-pile-image) no-repeat 0 0 / 100% 48px;
   pointer-events: none;
   z-index: 2;
 }
 
 .ride-backdrop {
   color: var(--winter-ridge-stroke);
+  bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 2;
+}
+
+/* Match the closest mountain fill down through iOS Safari's safe area and
+   bottom URL bar without shifting the ridgelines or .ride-peak anchors.
+   Sits behind .ride-backdrop's opaque SVG fills while giving Safari an
+   explicit solid background-color at bottom: 0. */
+body:has(.ride-backdrop)::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: calc(12px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--winter-fill-4);
+  box-shadow: 0 60px 0 60px var(--winter-fill-4);
+  pointer-events: none;
   z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.ride-backdrop)::after {
+    animation: ride-fade 900ms 1920ms ease-out backwards;
+  }
 }
 
 .ride-backdrop svg {
@@ -226,7 +260,8 @@ body:not(:has(.ride-backdrop))::after {
 @media (forced-colors: active) {
   .winter-canvas,
   .santa-hat,
-  body:not(:has(.ride-backdrop))::after {
+  body::before,
+  body::after {
     display: none;
   }
 }

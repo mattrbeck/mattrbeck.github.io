@@ -608,7 +608,18 @@
     const nextDpr = Math.min(2, window.devicePixelRatio || 1);
     // On subpages the canvases use height: 100lvh, so mobile URL-bar collapse
     // leaves their dimensions unchanged — skip reallocating and clearing them.
-    if (!force && nextW === width && nextH === height && nextDpr === dpr) return;
+    // Still refresh svgRect on the homepage if env(safe-area-inset-bottom)
+    // shifted .ride-backdrop vertically without resizing the canvas.
+    if (!force && nextW === width && nextH === height && nextDpr === dpr) {
+      if (ridges) {
+        const nextRect = ridges.svg.getBoundingClientRect();
+        if (!svgRect || nextRect.top !== svgRect.top || nextRect.height !== svgRect.height) {
+          svgRect = nextRect;
+          if (rafId === null) render(0);
+        }
+      }
+      return;
+    }
 
     if (width > 0 && width !== nextW) {
       const ratio = nextW / width;
