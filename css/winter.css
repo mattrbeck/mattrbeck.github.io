@@ -1,0 +1,201 @@
+/* Temporary winter/Christmas theme ("Snowy Ridges" + Santa hat).
+   Homepage gets snowdrifts + pines along the Strava ridgelines and a Santa hat;
+   subpages without .ride-backdrop get the matching sky, softer snow behind
+   content, and a gentle snow pile along the bottom edge.
+   To remove after the season: delete css/winter.css and js/winter.js, and
+   remove the two winter lines from index.html, about/index.html,
+   projects/index.html, blog/index.html, and blog/squarespace-threat/index.html. */
+
+:root {
+  color-scheme: light dark;
+  --background: #edf2f8;
+  --primary: #16202e;
+  --borders: #8c9eb4;
+  --blog-aside: #dce5f1;
+  --winter-sky-top: #dce6f3;
+  --winter-sky-mid: #edf2f8;
+  --winter-fill-0: #e5edf6;
+  --winter-fill-1: #dbe5f1;
+  --winter-fill-2: #d0ddec;
+  --winter-fill-3: #c5d5e6;
+  --winter-fill-4: #b9cbe0;
+  --winter-ridge-stroke: #3c5472;
+  --winter-accent: #274a6e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c141e;
+    --primary: #edf3fa;
+    --borders: #4f647c;
+    --blog-aside: #14202f;
+    --winter-sky-top: #070d15;
+    --winter-sky-mid: #0e1825;
+    --winter-fill-0: #111d2c;
+    --winter-fill-1: #152334;
+    --winter-fill-2: #192a3e;
+    --winter-fill-3: #1e3148;
+    --winter-fill-4: #223852;
+    --winter-ridge-stroke: #b9d2ee;
+    --winter-accent: #8cbce8;
+  }
+}
+
+body {
+  background-image: linear-gradient(
+    to bottom,
+    var(--winter-sky-top) 0%,
+    var(--winter-sky-mid) 66%
+  );
+  background-attachment: fixed;
+}
+
+.personal-info {
+  position: relative;
+}
+
+.main-content {
+  position: relative;
+  z-index: 3;
+}
+
+/* Subpages (no Strava ridgeline backdrop): keep snow softer & behind reading
+   content/iframes, blend the sticky header seamlessly into the sky gradient,
+   and leave breathing room above the bottom snow pile. */
+body:not(:has(.ride-backdrop)) .main-content {
+  padding-bottom: 3.25em;
+}
+
+body:not(:has(.ride-backdrop)) .header {
+  background-color: var(--winter-sky-top);
+  background-image: linear-gradient(
+    to bottom,
+    var(--winter-sky-top) 0%,
+    var(--winter-sky-mid) 66vh
+  );
+  background-attachment: fixed;
+  background-size: 100% 100vh;
+}
+
+body:not(:has(.ride-backdrop)) .winter-canvas--snow {
+  z-index: 1;
+  opacity: 0.78;
+}
+
+.ride-backdrop {
+  color: var(--winter-ridge-stroke);
+  z-index: 1;
+}
+
+.ride-backdrop svg {
+  mask-image: linear-gradient(to top, black 82%, transparent);
+}
+
+.ride-backdrop svg > path.ride-fill:nth-of-type(1) { fill: var(--winter-fill-0); }
+.ride-backdrop svg > path.ride-fill:nth-of-type(2) { fill: var(--winter-fill-1); }
+.ride-backdrop svg > path.ride-fill:nth-of-type(3) { fill: var(--winter-fill-2); }
+.ride-backdrop svg > path.ride-fill:nth-of-type(4) { fill: var(--winter-fill-3); }
+.ride-backdrop svg > path.ride-fill:nth-of-type(5) { fill: var(--winter-fill-4); }
+
+.ride-backdrop a:hover .ride-line,
+.ride-backdrop a:focus .ride-line {
+  stroke: var(--primary);
+  stroke-width: 1.8;
+}
+
+.ride-chip {
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.links a {
+  background-image: linear-gradient(
+    to left,
+    transparent 50%,
+    var(--winter-accent) 50%
+  );
+  text-decoration-color: color-mix(in oklab, var(--primary) 50%, var(--winter-accent));
+}
+
+.socials a {
+  background: color-mix(in oklab, var(--background) 68%, transparent);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.socials a:hover {
+  border-color: var(--winter-accent);
+}
+
+.winter-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+.winter-canvas--sky {
+  z-index: 0;
+}
+
+.winter-canvas--snow {
+  z-index: 4;
+}
+
+/* Minimalist Santa hat perched on the 4em profile picture */
+.santa-hat {
+  position: absolute;
+  top: -1.36em;
+  left: -0.14em;
+  width: 3.1em;
+  height: 2.52em;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  transform-origin: 42% 82%;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.santa-hat svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .santa-hat:hover {
+    transform: rotate(-22deg) translateY(-1px) scale(1.04);
+  }
+
+  .santa-hat.is-booped {
+    animation: santa-hat-boop 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+.santa-hat:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@keyframes santa-hat-boop {
+  0% { transform: rotate(-16deg) scale(1); }
+  25% { transform: rotate(-28deg) translateY(-4px) scale(1.09, 0.94); }
+  55% { transform: rotate(-9deg) translateY(0) scale(0.97, 1.04); }
+  80% { transform: rotate(-19deg) scale(1.02); }
+  100% { transform: rotate(-16deg) scale(1); }
+}
+
+@media (forced-colors: active) {
+  .winter-canvas,
+  .santa-hat {
+    display: none;
+  }
+}
