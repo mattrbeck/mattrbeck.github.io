@@ -48,21 +48,18 @@
   opacity: 0.95;
 }
 
-/* Invisible wide stroke along each line; the only place that accepts
-   pointer events inside the backdrop. Non-scaling so the target stays
-   ~20px however the viewBox is stretched. */
-.ride-hit {
-  fill: none;
-  stroke: transparent;
-  stroke-width: 20;
-  vector-effect: non-scaling-stroke;
-  pointer-events: stroke;
+.ride-fill {
+  fill: var(--ride-fill, var(--background));
+  stroke: none;
+  pointer-events: fill;
   cursor: pointer;
+  transition: fill 200ms;
 }
 
-.ride-fill {
-  fill: var(--background);
-  stroke: none;
+.ride-backdrop a:hover .ride-fill,
+.ride-backdrop a:focus .ride-fill,
+.ride-backdrop a.active .ride-fill {
+  fill: color-mix(in oklab, var(--primary) 7%, var(--ride-fill, var(--background)));
 }
 
 /* Staggered draw-in on load: each line is revealed left-to-right by an

@@ -157,12 +157,12 @@ export function renderBackdrop(activities, options = {}) {
     });
 
     // Filled silhouette in the page background color occludes the lines
-    // behind it, creating the ridgeline depth effect.
+    // behind it, creating the ridgeline depth effect, and doubles as the
+    // link's hover/click target (extended to VIEW_H to avoid gaps between hills).
     parts.push(
-      `<path class="ride-fill" style="--i: ${i}" d="M0,${baseline} L${profile.slice(1)} L${VIEW_W},${baseline} Z"/>`,
       `<a href="https://www.strava.com/activities/${ride.id}" target="_blank" rel="noopener"`,
       `   aria-label="${escapeAttr(`${name} · ${stats}`)}, view on Strava" style="--i: ${i}">`,
-      `<path class="ride-hit" d="${profile}"/>`,
+      `<path class="ride-fill" style="--i: ${i}" d="M0,${VIEW_H} L${profile.slice(1)} L${VIEW_W},${VIEW_H} Z"/>`,
       `<path class="ride-line" opacity="${opacity.toFixed(2)}" d="${profile}"/>`,
       `</a>`,
     );

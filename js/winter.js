@@ -32,7 +32,7 @@
 
     // Extend .ride-fill polygons down to the bottom of the viewBox so tinted
     // mountain layers never leave horizontal gaps between baselines.
-    svg.querySelectorAll(":scope > path.ride-fill").forEach((p) => {
+    svg.querySelectorAll(".ride-fill").forEach((p) => {
       const d = p.getAttribute("d");
       if (!d) return;
       p.setAttribute(

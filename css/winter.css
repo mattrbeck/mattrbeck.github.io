@@ -121,11 +121,11 @@ body:not(:has(.ride-backdrop))::after {
   mask-image: linear-gradient(to top, black 82%, transparent);
 }
 
-.ride-backdrop svg > path.ride-fill:nth-of-type(1) { fill: var(--winter-fill-0); }
-.ride-backdrop svg > path.ride-fill:nth-of-type(2) { fill: var(--winter-fill-1); }
-.ride-backdrop svg > path.ride-fill:nth-of-type(3) { fill: var(--winter-fill-2); }
-.ride-backdrop svg > path.ride-fill:nth-of-type(4) { fill: var(--winter-fill-3); }
-.ride-backdrop svg > path.ride-fill:nth-of-type(5) { fill: var(--winter-fill-4); }
+.ride-backdrop svg a:nth-of-type(1) .ride-fill { --ride-fill: var(--winter-fill-0); }
+.ride-backdrop svg a:nth-of-type(2) .ride-fill { --ride-fill: var(--winter-fill-1); }
+.ride-backdrop svg a:nth-of-type(3) .ride-fill { --ride-fill: var(--winter-fill-2); }
+.ride-backdrop svg a:nth-of-type(4) .ride-fill { --ride-fill: var(--winter-fill-3); }
+.ride-backdrop svg a:nth-of-type(5) .ride-fill { --ride-fill: var(--winter-fill-4); }
 
 .ride-backdrop a:hover .ride-line,
 .ride-backdrop a:focus .ride-line {
