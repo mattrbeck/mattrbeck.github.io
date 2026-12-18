@@ -19,6 +19,16 @@ const ROW_STEP = 26; // viewBox units each older ride recedes upward
 const PEAK_FRACTION = 0.78; // tallest profile uses this much of the height
 const FRONT_OPACITY = 0.4;
 const BACK_OPACITY = 0.1;
+// Fallback gradient stop colors (Coastal Gold Subtle/Soft midday) emitted AOT
+// so SVG gradients render cleanly even before CSS/JS loads.
+const RIDGE_FALLBACKS = [
+  ["#eaeff5", "#edf1f6", "#f0f4f8"],
+  ["#dce4ed", "#e3e9f1", "#ebf0f5"],
+  ["#cbd6e0", "#d6dee7", "#e3e9ef"],
+  ["#bbc7d1", "#c8d2da", "#d9e0e6"],
+  ["#aeb6bf", "#bcc3cb", "#cbd1d7"],
+];
+const MIST_FALLBACK = "#f3f6f9";
 // Average character width of the chip label, in em at the chip's font size
 // (measured for Josefin Sans); used to estimate chip widths ahead of time.
 const CHAR_EM = 0.44;
@@ -127,9 +137,19 @@ export function renderBackdrop(activities, options = {}) {
   const metersToUnits =
     (VIEW_H * PEAK_FRACTION - ROW_STEP * (rides.length - 1)) / maxRelief;
 
-  const parts = [
-    `<svg viewBox="0 0 ${VIEW_W} ${VIEW_H}" preserveAspectRatio="none">`,
+  const defs = [
+    `<linearGradient id="mist-band-grad" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0%" stop-color="var(--mist, ${MIST_FALLBACK})" stop-opacity="0"/>` +
+      `<stop offset="68%" stop-color="var(--mist, ${MIST_FALLBACK})" stop-opacity="0.72"/>` +
+      `<stop offset="100%" stop-color="var(--mist, ${MIST_FALLBACK})" stop-opacity="0"/>` +
+      `</linearGradient>`,
+    `<linearGradient id="mist-bottom-grad" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0%" stop-color="var(--mist, ${MIST_FALLBACK})" stop-opacity="0"/>` +
+      `<stop offset="55%" stop-color="var(--mist, ${MIST_FALLBACK})" stop-opacity="0.32"/>` +
+      `<stop offset="100%" stop-color="var(--mist, ${MIST_FALLBACK})" stop-opacity="0.92"/>` +
+      `</linearGradient>`,
   ];
+  const layers = [];
   const chipData = [];
   rides.forEach((ride, i) => {
     const depth = rides.length - 1 - i; // 0 = newest, in front
@@ -156,18 +176,49 @@ export function renderBackdrop(activities, options = {}) {
       labelEm: (name.length + stats.length + 3) * CHAR_EM,
     });
 
+    // Per-ridge vertical gradient bound to this ride's actual peak & baseline.
+    // The frontmost ridge (depth === 0) ends at exact VIEW_H so CSS can derive
+    // --bottom-color cleanly in pure color-mix() for any future ride elevation.
+    const y1 = Math.max(0, Math.round(peak[1] - 4));
+    const y2 = depth === 0 ? VIEW_H : Math.min(VIEW_H, Math.round(baseline + 54));
+    const fb = RIDGE_FALLBACKS[Math.min(i, RIDGE_FALLBACKS.length - 1)];
+    defs.push(
+      `<linearGradient id="ridge-grad-${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}">` +
+        `<stop offset="0%" stop-color="var(--r${i}-top, ${fb[0]})"/>` +
+        `<stop offset="56%" stop-color="var(--r${i}-mid, ${fb[1]})"/>` +
+        `<stop offset="100%" stop-color="var(--r${i}-bot, ${fb[2]})"/>` +
+        `</linearGradient>`,
+    );
+
     // Filled silhouette in the page background color occludes the lines
     // behind it, creating the ridgeline depth effect, and doubles as the
     // link's hover/click target (extended to VIEW_H to avoid gaps between hills).
-    parts.push(
+    layers.push(
       `<a href="https://www.strava.com/activities/${ride.id}" target="_blank" rel="noopener"`,
       `   aria-label="${escapeAttr(`${name} · ${stats}`)}, view on Strava" style="--i: ${i}">`,
       `<path class="ride-fill" style="--i: ${i}" d="M0,${VIEW_H} L${profile.slice(1)} L${VIEW_W},${VIEW_H} Z"/>`,
       `<path class="ride-line" opacity="${opacity.toFixed(2)}" d="${profile}"/>`,
       `</a>`,
     );
+    if (depth > 0) {
+      const bandY = Math.max(0, Math.round(baseline - 40));
+      layers.push(
+        `<rect class="ride-mist-band" x="0" y="${bandY}" width="${VIEW_W}" height="92" fill="url(#mist-band-grad)"/>`,
+      );
+    }
   });
-  parts.push(`</svg>`);
+  const bottomMistY = Math.round(VIEW_H * 0.68);
+  layers.push(
+    `<rect class="ride-mist-bottom" x="0" y="${bottomMistY}" width="${VIEW_W}" height="${VIEW_H - bottomMistY + 1}" fill="url(#mist-bottom-grad)"/>`,
+  );
+  const parts = [
+    `<svg viewBox="0 0 ${VIEW_W} ${VIEW_H}" preserveAspectRatio="none">`,
+    `<defs>`,
+    ...defs,
+    `</defs>`,
+    ...layers,
+    `</svg>`,
+  ];
 
   // One invisible anchor point at each peak (preceding its chip in tree
   // order, as CSS anchor positioning requires) and one pre-rendered chip per

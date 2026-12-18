@@ -62,6 +62,14 @@
   fill: color-mix(in oklab, var(--primary) 7%, var(--ride-fill, var(--background)));
 }
 
+/* Atmospheric mist overlays emitted AOT by scripts/render-backdrop.mjs; hidden
+   unless a theme raises their opacity. */
+.ride-mist-band,
+.ride-mist-bottom {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Staggered draw-in on load: each line is revealed left-to-right by an
    animated clip-path (stroke-dash tricks misjudge their length in Chrome
    when the viewBox is stretched with non-scaling strokes, stalling the
