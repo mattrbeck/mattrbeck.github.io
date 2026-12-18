@@ -8,7 +8,8 @@
 // mobile browser chrome smoothly without JS resize jumps).
 // Respects prefers-reduced-motion (static scene, no animation loop) and pauses
 // while the tab is hidden. To remove after the season: delete js/winter.js and
-// css/winter.css, and remove the two winter lines from the 5 HTML pages.
+// css/winter.css, and remove the two winter lines from the 5 HTML pages (the
+// baseline Coastal Gold theme activates automatically once winter is removed).
 (function () {
   "use strict";
 

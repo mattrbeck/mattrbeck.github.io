@@ -25,8 +25,26 @@
     <link rel="stylesheet" type="text/css" href="/css/reset.css" />
     <link rel="stylesheet" type="text/css" href="/css/defaults.css" />
     <link rel="stylesheet" type="text/css" href="styles.css" />
+    <link rel="stylesheet" href="/css/coastal-theme.css" />
     <!-- Seasonal winter theme -->
     <link rel="stylesheet" type="text/css" href="/css/winter.css" />
+    <script>
+      try {
+        if (document.querySelector('link[href="/css/winter.css"]')) {
+          var c = document.querySelector('link[href="/css/coastal-theme.css"]');
+          if (c) c.disabled = true;
+        } else {
+          var s = JSON.parse(sessionStorage.getItem("coastal-theme") || "null");
+          if (s && s.v === 1 && Date.now() - s.t < 900000 && s.d === matchMedia("(prefers-color-scheme:dark)").matches) {
+            var r = document.documentElement;
+            r.dataset.dark = s.k;
+            r.style.colorScheme = s.k === "true" ? "dark" : "light";
+            for (var p in s.vars) r.style.setProperty(p, s.vars[p]);
+            if (s.tc) document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = s.tc; });
+          }
+        }
+      } catch (_) {}
+    </script>
     <link
       href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,200..900;1,200..900&family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap"
       rel="stylesheet"
@@ -75,6 +93,12 @@
         </div>
       </div>
     </div>
+    <script type="module">
+      if (!document.querySelector('link[href="/css/winter.css"]')) {
+        const { startCoastalGold } = await import("/js/coastal-theme.js");
+        startCoastalGold();
+      }
+    </script>
     <script src="/js/winter.js" defer></script>
   </body>
 </html>

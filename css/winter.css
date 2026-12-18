@@ -4,7 +4,8 @@
    content, and a gentle snow pile along the bottom edge.
    To remove after the season: delete css/winter.css and js/winter.js, and
    remove the two winter lines from index.html, about/index.html,
-   projects/index.html, blog/index.html, and blog/squarespace-threat/index.html. */
+   projects/index.html, blog/index.html, and blog/squarespace-threat/index.html.
+   The baseline Coastal Gold theme will then activate automatically. */
 
 :root {
   color-scheme: light dark;
@@ -12,6 +13,7 @@
   --primary: #16202e;
   --borders: #8c9eb4;
   --blog-aside: #dce5f1;
+  --blog-quote: #fff6e5;
   --winter-sky-top: #dce6f3;
   --winter-sky-mid: #edf2f8;
   --winter-fill-0: #e5edf6;
@@ -27,11 +29,13 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root,
+  html:not([data-dark="false"]) {
     --background: #0c141e;
     --primary: #edf3fa;
     --borders: #4f647c;
     --blog-aside: #14202f;
+    --blog-quote: #2a2118;
     --winter-sky-top: #070d15;
     --winter-sky-mid: #0e1825;
     --winter-fill-0: #111d2c;
@@ -71,11 +75,35 @@ body {
 /* Subpages (no Strava ridgeline backdrop): keep snow softer & behind reading
    content/iframes, blend the sticky header seamlessly into the sky gradient,
    and leave breathing room above the bottom snow pile. */
-body:not(:has(.ride-backdrop)) .main-content {
+/* Keep baseline coastal-theme.css dormant even when JS is disabled */
+html::after,
+body:has(.ride-backdrop)::before {
+  display: none;
+}
+
+.ride-mist-band,
+.ride-mist-bottom {
+  opacity: 0;
+}
+
+.profile-pic {
+  box-shadow: none;
+}
+
+body:not(:has(.ride-backdrop:not([hidden]))) {
+  background-color: var(--winter-sky-top);
+  background-image: linear-gradient(
+    to bottom,
+    var(--winter-sky-top) 0%,
+    var(--winter-sky-mid) 66%
+  );
+}
+
+body:not(:has(.ride-backdrop:not([hidden]))) .main-content {
   padding-bottom: calc(3.25em + env(safe-area-inset-bottom, 0px));
 }
 
-body:not(:has(.ride-backdrop)) .header {
+body:not(:has(.ride-backdrop:not([hidden]))) .header {
   background-color: var(--winter-sky-top);
   background-image: linear-gradient(
     to bottom,
@@ -105,23 +133,25 @@ body:not(:has(.ride-backdrop)) .winter-canvas--snow {
    continue --winter-pile-front all the way to the screen edge, with a downward
    shadow covering fast toolbar transitions) and the 48px SVG wave anchored
    right above the safe area so the crest line stays put. */
-body:not(:has(.ride-backdrop))::before {
+body:not(:has(.ride-backdrop:not([hidden])))::before {
   content: "";
   position: fixed;
   inset: auto 0 0 0;
   height: calc(10px + env(safe-area-inset-bottom, 0px));
-  background-color: var(--winter-pile-front);
+  background: var(--winter-pile-front);
   box-shadow: 0 60px 0 60px var(--winter-pile-front);
+  opacity: 1;
   pointer-events: none;
   z-index: 2;
 }
 
-body:not(:has(.ride-backdrop))::after {
+body:not(:has(.ride-backdrop:not([hidden])))::after {
   content: "";
   position: fixed;
   inset: auto 0 env(safe-area-inset-bottom, 0px) 0;
   height: 48px;
   background: var(--winter-pile-image) no-repeat 0 0 / 100% 48px;
+  box-shadow: none;
   pointer-events: none;
   z-index: 2;
 }
@@ -155,18 +185,38 @@ body:has(.ride-backdrop)::after {
 
 .ride-backdrop svg {
   mask-image: linear-gradient(to top, black 82%, transparent);
+  -webkit-mask-image: linear-gradient(to top, black 82%, transparent);
 }
 
-.ride-backdrop svg a:nth-of-type(1) .ride-fill { --ride-fill: var(--winter-fill-0); }
-.ride-backdrop svg a:nth-of-type(2) .ride-fill { --ride-fill: var(--winter-fill-1); }
-.ride-backdrop svg a:nth-of-type(3) .ride-fill { --ride-fill: var(--winter-fill-2); }
-.ride-backdrop svg a:nth-of-type(4) .ride-fill { --ride-fill: var(--winter-fill-3); }
-.ride-backdrop svg a:nth-of-type(5) .ride-fill { --ride-fill: var(--winter-fill-4); }
+.ride-backdrop svg a:nth-of-type(1) .ride-fill { --ride-fill: var(--winter-fill-0); fill: var(--ride-fill); }
+.ride-backdrop svg a:nth-of-type(2) .ride-fill { --ride-fill: var(--winter-fill-1); fill: var(--ride-fill); }
+.ride-backdrop svg a:nth-of-type(3) .ride-fill { --ride-fill: var(--winter-fill-2); fill: var(--ride-fill); }
+.ride-backdrop svg a:nth-of-type(4) .ride-fill { --ride-fill: var(--winter-fill-3); fill: var(--ride-fill); }
+.ride-backdrop svg a:nth-of-type(5) .ride-fill { --ride-fill: var(--winter-fill-4); fill: var(--ride-fill); }
+
+.ride-backdrop a:hover .ride-fill,
+.ride-backdrop a:focus .ride-fill,
+.ride-backdrop a.active .ride-fill {
+  filter: none;
+}
+
+.ride-backdrop .ride-line {
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.ride-backdrop svg a:nth-of-type(1) .ride-line { opacity: 0.1 !important; }
+.ride-backdrop svg a:nth-of-type(2) .ride-line { opacity: 0.17 !important; }
+.ride-backdrop svg a:nth-of-type(3) .ride-line { opacity: 0.25 !important; }
+.ride-backdrop svg a:nth-of-type(4) .ride-line { opacity: 0.33 !important; }
+.ride-backdrop svg a:nth-of-type(5) .ride-line { opacity: 0.4 !important; }
 
 .ride-backdrop a:hover .ride-line,
-.ride-backdrop a:focus .ride-line {
+.ride-backdrop a:focus .ride-line,
+.ride-backdrop a.active .ride-line {
   stroke: var(--primary);
   stroke-width: 1.8;
+  opacity: 0.95 !important;
 }
 
 .ride-chip {
@@ -184,9 +234,15 @@ body:has(.ride-backdrop)::after {
   text-decoration-color: color-mix(in oklab, var(--primary) 50%, var(--winter-accent));
 }
 
+.links a:hover {
+  color: var(--background);
+}
+
 .socials a {
   position: relative;
   background: color-mix(in oklab, var(--background) 68%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
@@ -220,6 +276,7 @@ body:has(.ride-backdrop)::after {
 
 .socials a:hover {
   border-color: var(--winter-accent);
+  background: color-mix(in oklab, var(--background) 68%, transparent);
 }
 
 .winter-canvas {
