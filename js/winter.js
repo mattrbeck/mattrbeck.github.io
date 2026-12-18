@@ -1,9 +1,11 @@
 // Temporary winter/Christmas theme ("Snowy Ridges" + Santa hat).
 // On the homepage, samples the live Strava .ride-line SVG curves so snowdrifts
-// and pine trees follow whatever rides are currently rendered. On subpages
-// without .ride-backdrop, renders the matching sky and lighter snow behind the
-// content (the bottom snow pile itself is pure CSS in css/winter.css so it
-// tracks mobile browser chrome smoothly without JS resize jumps).
+// and pine trees follow whatever rides are currently rendered (social-pill snow
+// caps are pure CSS in css/winter.css so they stay locked to the links during
+// iOS rubber-band bounce and URL-bar shifts). On subpages without
+// .ride-backdrop, renders the matching sky and lighter snow behind the content
+// (the bottom snow pile itself is also pure CSS in css/winter.css so it tracks
+// mobile browser chrome smoothly without JS resize jumps).
 // Respects prefers-reduced-motion (static scene, no animation loop) and pauses
 // while the tab is hidden. To remove after the season: delete js/winter.js and
 // css/winter.css, and remove the two winter lines from the 5 HTML pages.
@@ -159,7 +161,6 @@
   const mainEl = document.querySelector(".main-content");
   let contentLeft = width * 0.5;
   let contentRight = width * 0.5;
-  let ledges = [];
 
   // Gently soften snow & stars behind the reading column on subpages
   const columnDim = (x) => {
@@ -168,25 +169,6 @@
     const t = Math.min(1, dist / 56);
     return 0.16 + 0.84 * t;
   };
-
-  function measureLedges() {
-    const prev = new Map(ledges.map((l) => [l.el, l.bins]));
-    ledges = [...document.querySelectorAll(".socials a")].map((el) => {
-      const rect = el.getBoundingClientRect();
-      const inset = Math.min(10, rect.width * 0.14);
-      const w = Math.max(8, rect.width - inset * 2);
-      const count = Math.max(6, Math.round(w / 4));
-      const existing = prev.get(el);
-      const bins = existing && existing.length === count ? existing : new Float32Array(count);
-      if (!existing) {
-        for (let i = 0; i < count; i++) {
-          const u = count === 1 ? 0.5 : i / (count - 1);
-          bins[i] = Math.sin(u * Math.PI) * (2.0 + seeded(i, rect.left) * 1.4);
-        }
-      }
-      return { el, x: rect.left + inset, y: rect.top, w, bins };
-    });
-  }
 
   const spawnFlake = (randomY) => {
     const depth = 0.35 + Math.random() * 0.65;
@@ -314,28 +296,6 @@
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.active = true;
-    if (motionMql.matches) return;
-
-    for (const ledge of ledges) {
-      if (pointer.x < ledge.x - 16 || pointer.x > ledge.x + ledge.w + 16 ||
-          pointer.y < ledge.y - 16 || pointer.y > ledge.y + 18) continue;
-      for (let i = 0; i < ledge.bins.length; i++) {
-        const bx = ledge.x + (i / (ledge.bins.length - 1)) * ledge.w;
-        const dist = Math.hypot(bx - pointer.x, ledge.y - pointer.y);
-        if (dist < 22 && ledge.bins[i] > 0.35) {
-          const shed = ledge.bins[i] * (1 - dist / 24) * 0.72;
-          ledge.bins[i] -= shed;
-          if (shed > 0.4 && cascades.length < 260) {
-            cascades.push({
-              x: bx, y: ledge.y - ledge.bins[i],
-              vx: pointer.vx * 0.14 + (Math.random() - 0.5) * 40,
-              vy: -18 - Math.random() * 45,
-              r: 1.1 + Math.random() * 1.4, life: 0.9 + Math.random() * 0.8, maxLife: 1.7,
-            });
-          }
-        }
-      }
-    }
   }, { passive: true });
 
   window.addEventListener("pointerleave", () => {
@@ -427,21 +387,7 @@
         if (f.x > width + 12) f.x = -10;
 
         let settled = false;
-        if (f.vy > 0 && f.depth > 0.55) {
-          for (const ledge of ledges) {
-            if (f.x >= ledge.x && f.x <= ledge.x + ledge.w && f.y >= ledge.y - 2 && f.y <= ledge.y + 4) {
-              const bi = Math.round(((f.x - ledge.x) / ledge.w) * (ledge.bins.length - 1));
-              if (Math.random() < 0.34 && ledge.bins[bi] < 4.2) {
-                ledge.bins[bi] = Math.min(4.2, ledge.bins[bi] + 0.55);
-                if (bi > 0) ledge.bins[bi - 1] = Math.min(4.2, ledge.bins[bi - 1] + 0.28);
-                if (bi < ledge.bins.length - 1) ledge.bins[bi + 1] = Math.min(4.2, ledge.bins[bi + 1] + 0.28);
-                settled = true;
-                break;
-              }
-            }
-          }
-        }
-        if (!settled && ridges && svgRect && f.vy > 0 && f.y >= svgRect.top) {
+        if (ridges && svgRect && f.vy > 0 && f.y >= svgRect.top) {
           const nx = Math.min(1, Math.max(0, (f.x - svgRect.left) / Math.max(1, svgRect.width)));
           const col = Math.round(nx * (COLS - 1));
           for (let r = 0; r < ridgeCount; r++) {
@@ -515,7 +461,7 @@
       sky.fill();
     }
 
-    // 2. Ridge snowdrifts, pines, pill caps, flakes, and powder bursts
+    // 2. Ridge snowdrifts, pines, flakes, and powder bursts
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, width, height);
 
@@ -560,20 +506,6 @@
         }
         g.restore();
       }
-    }
-
-    g.fillStyle = isDark ? "rgba(238, 246, 255, 0.9)" : "rgba(255, 255, 255, 0.96)";
-    for (const ledge of ledges) {
-      const bins = ledge.bins;
-      g.beginPath();
-      g.moveTo(ledge.x, ledge.y + 0.8);
-      for (let i = 0; i < bins.length; i++) {
-        const u = bins.length === 1 ? 0.5 : i / (bins.length - 1);
-        g.lineTo(ledge.x + u * ledge.w, ledge.y - bins[i] * Math.pow(Math.sin(u * Math.PI), 0.45));
-      }
-      g.lineTo(ledge.x + ledge.w, ledge.y + 0.8);
-      g.closePath();
-      g.fill();
     }
 
     for (const f of flakes) {
@@ -636,7 +568,6 @@
       contentLeft = mr.left;
       contentRight = mr.right;
     }
-    measureLedges();
     render(0);
   }
 
@@ -670,15 +601,4 @@
     syncLoop();
     render(0);
   });
-  document.fonts?.ready.then(() => {
-    measureLedges();
-    render(0);
-  });
-  const socials = document.querySelector(".socials");
-  if (socials && "ResizeObserver" in window) {
-    new ResizeObserver(() => {
-      measureLedges();
-      if (rafId === null) render(0);
-    }).observe(socials);
-  }
 })();

@@ -22,6 +22,7 @@
   --winter-ridge-stroke: #3c5472;
   --winter-accent: #274a6e;
   --winter-pile-front: #ffffff;
+  --winter-cap: rgba(255, 255, 255, 0.96);
   --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%23c8d8ea'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%23ffffff'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%239cb4cf' stroke-opacity='0.48' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
@@ -41,6 +42,7 @@
     --winter-ridge-stroke: #b9d2ee;
     --winter-accent: #8cbce8;
     --winter-pile-front: #2c4866;
+    --winter-cap: rgba(238, 246, 255, 0.9);
     --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%231e344c'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23b9d2ee' stroke-opacity='0.38' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%232c4866'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%23e8f3ff' stroke-opacity='0.88' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   }
 }
@@ -183,8 +185,37 @@ body:has(.ride-backdrop)::after {
 }
 
 .socials a {
+  position: relative;
   background: color-mix(in oklab, var(--background) 68%, transparent);
   transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+/* Pure-CSS snow caps anchored to each pill so they stay locked to the links
+   during iOS Safari rubber-band bounce, URL-bar shifts, and font reflow. */
+.socials a::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 0.5px);
+  left: min(10px, 14%);
+  right: min(10px, 14%);
+  height: 5px;
+  pointer-events: none;
+  background-color: var(--winter-cap);
+  --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C10 10 18 3.2 34 2.6 C50 2 58 5.2 72 4 C84 3 92 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
+  -webkit-mask: var(--winter-cap-shape) no-repeat 0 0 / 100% 100%;
+  mask: var(--winter-cap-shape) no-repeat 0 0 / 100% 100%;
+}
+
+.socials a:nth-child(3n + 2)::before {
+  --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C12 10 22 4.6 38 4.2 C54 3.8 64 1.8 78 3 C88 3.8 94 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+.socials a:nth-child(3n)::before {
+  --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C8 10 16 2.8 30 3.2 C42 3.6 50 6.2 62 5 C74 3.8 82 2.2 90 5 C94 6.6 97 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+.socials a:nth-child(n + 4)::before {
+  transform: scaleX(-1);
 }
 
 .socials a:hover {
@@ -260,6 +291,7 @@ body:has(.ride-backdrop)::after {
 @media (forced-colors: active) {
   .winter-canvas,
   .santa-hat,
+  .socials a::before,
   body::before,
   body::after {
     display: none;
