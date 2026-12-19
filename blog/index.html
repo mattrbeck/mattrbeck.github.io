@@ -111,6 +111,31 @@
         </article>
       </main>
     </div>
+    <script>
+      const setPostTransitionNames = (url, active) => {
+        if (!url) return;
+        const path = new URL(url).pathname;
+        const post = [...document.querySelectorAll(".post")].find(
+          (p) => new URL(p.querySelector("a").href).pathname === path
+        );
+        if (!post) return;
+        for (const cls of ["title", "date", "first-paragraph"]) {
+          post.querySelector("." + cls).style.viewTransitionName = active ? cls : "";
+        }
+      };
+      addEventListener("pageswap", (e) => {
+        const url = e.viewTransition && e.activation?.entry?.url;
+        if (!url) return;
+        setPostTransitionNames(url, true);
+        e.viewTransition.finished.finally(() => setPostTransitionNames(url, false));
+      });
+      addEventListener("pagereveal", (e) => {
+        const url = e.viewTransition && window.navigation?.activation?.from?.url;
+        if (!url) return;
+        setPostTransitionNames(url, true);
+        e.viewTransition.finished.finally(() => setPostTransitionNames(url, false));
+      });
+    </script>
     <script type="module">
       if (!document.querySelector('link[href="/css/winter.css"]')) {
         const { startCoastalGold } = await import("/js/coastal-theme.js");

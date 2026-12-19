@@ -2,20 +2,23 @@
   view-transition-name: blog;
 }
 
-/* Allow any post to adopt the view-transition-name on navigation on desktop or mobile. */
-/* Note this means animations when navigating back don't work. */
-.post:hover,
-.post:focus-within {
-  .title {
-    view-transition-name: title;
-  }
+/* JS-off fallback: pageswap/pagereveal in blog/index.html dynamically assign
+   view-transition-name for both forward and back navigation (and avoid
+   duplicate names if another card is hovered while returning). */
+@media (scripting: none) {
+  .post:hover,
+  .post:focus-within {
+    .title {
+      view-transition-name: title;
+    }
 
-  .date {
-    view-transition-name: date;
-  }
+    .date {
+      view-transition-name: date;
+    }
 
-  .first-paragraph {
-    view-transition-name: first-paragraph;
+    .first-paragraph {
+      view-transition-name: first-paragraph;
+    }
   }
 }
 
