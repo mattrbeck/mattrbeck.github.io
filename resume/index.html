@@ -7,6 +7,14 @@
       name="description"
       content="A copy of my most up-to-date resume, rendered responsively for your browser."
     />
+    <link rel="canonical" href="https://mattrb.com/resume/" />
+    <meta property="og:title" content="Matthew Beck > Resume" />
+    <meta
+      property="og:description"
+      content="A copy of my most up-to-date resume, rendered responsively for your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mattrb.com/resume/" />
     <meta
       content="width=device-width, initial-scale=1, viewport-fit=cover"
       name="viewport"
@@ -35,7 +43,7 @@
       sizes="96x96"
     />
     <link rel="icon" type="image/svg+xml" href="/img/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/img/favicon/favicon.ico" />
+    <link rel="icon" href="/img/favicon/favicon.ico" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -45,244 +53,285 @@
     <link rel="manifest" href="/img/favicon/site.webmanifest" />
   </head>
   <body>
-    <div class="resume">
-      <div class="header">
+    <main class="resume">
+      <header class="header">
         <h1 class="full-name center">
           Matthew Beck<span id="maiden"> (Berry)</span>
         </h1>
-        <p class="center">
-          <a href="tel:415-940-0084">415-940-0084</a> |
-          <a href="mailto:me@mattrb.com">me@mattrb.com</a>
-        </p>
-        <p class="center">
-          <a href="https://mattrb.com">mattrb.com</a> |
-          <a href="https://github.com/mattrbeck">github.com/mattrbeck</a> |
-          <a href="https://www.linkedin.com/in/mattrb-/"
-            >linkedin.com/in/mattrb-</a
-          >
-        </p>
-      </div>
-      <div class="section experience">
+        <address class="center">
+          <p>
+            <a href="tel:415-940-0084">415-940-0084</a>
+            <span aria-hidden="true">|</span>
+            <a href="mailto:me@mattrb.com">me@mattrb.com</a>
+          </p>
+          <p>
+            <a href="https://mattrb.com">mattrb.com</a>
+            <span aria-hidden="true">|</span>
+            <a href="https://github.com/mattrbeck">github.com/mattrbeck</a>
+            <span aria-hidden="true">|</span>
+            <a href="https://www.linkedin.com/in/mattrb-/"
+              >linkedin.com/in/mattrb-</a
+            >
+          </p>
+        </address>
+      </header>
+      <section class="section experience">
         <h2>Experience</h2>
         <div class="work">
           <h3>Google</h3>
           <div class="detail">
-            <i class="title"
-              >Senior Software Engineer - Angular & ACX Web Frameworks</i
-            >
-            <p class="dates">May 2024 - Present</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <span class="title"
+                >Senior Software Engineer - Angular &amp; ACX Web Frameworks</span
+              >
+              <span class="dates"
+                ><time datetime="2024-05">May 2024</time> - Present</span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Optimized Dart's protobuf (de)serialization performance by 20%
                 and Dart's JSON decoding by 3%
-              </p>
-              <p>
+              </li>
+              <li>
                 Rewrote ACX's style compiler, adding support for modern CSS
                 features and more strict validation
-              </p>
-              <p>
+              </li>
+              <li>
                 Designed a solution to unify Angular and ACX CSS encapsulation
                 approaches and improve developer efficiency
-              </p>
-              <p>
+              </li>
+              <li>
                 Completed 14 large-scale migrations across 88k files to
                 modernize code and improve type enforcement
-              </p>
-              <p>
+              </li>
+              <li>
                 Added support for self-closing tags, new operators, and required
                 inputs to improve development ergonomics
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
           <div class="detail">
-            <i class="title">Software Engineer - ACX Web Framework</i>
-            <p class="dates">March 2022 - May 2024</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <span class="title">Software Engineer - ACX Web Framework</span>
+              <span class="dates"
+                ><time datetime="2022-03">March 2022</time> -
+                <time datetime="2024-05">May 2024</time></span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Designed, implemented, and facilitated adoption of a new
                 dependency injection primitive, contributing to a 45% reduction
                 in initial page load time and $245M in ARR for one of Google's
                 largest web applications
-              </p>
-              <p>
+              </li>
+              <li>
                 Led an intern through the process of adding native support for
                 custom elements to the framework
-              </p>
-              <p>
+              </li>
+              <li>
                 Proposed changes to optimize compiler performance, yielding -10%
                 compilation time and -7% memory usage
-              </p>
-              <p>
+              </li>
+              <li>
                 Designed a solution to control access of generated code and
                 guided a junior dev through implementation
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
         <div class="work">
           <h3>Amazon</h3>
           <div class="detail">
-            <i class="title">Software Development Engineer - Amp</i>
-            <p class="dates">April 2021 - February 2022</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <span class="title">Software Development Engineer - Amp</span>
+              <span class="dates"
+                ><time datetime="2021-04">April 2021</time> -
+                <time datetime="2022-02">February 2022</time></span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Designed and rolled out a Flink streaming service to measure
                 client experience and performance in real time
-              </p>
-              <p>
+              </li>
+              <li>
                 Created a robust testing tool to exercise this service across
                 local, dev, and beta stages without real clients
-              </p>
-              <p>
+              </li>
+              <li>
                 Developed a system to validate client event patterns, track
                 improvements, and alert on regressions
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
           <div class="detail">
-            <i class="title">Software Development Engineer - Prime Video</i>
-            <p class="dates">August 2020 - April 2021</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <span class="title"
+                >Software Development Engineer - Prime Video</span
+              >
+              <span class="dates"
+                ><time datetime="2020-08">August 2020</time> -
+                <time datetime="2021-04">April 2021</time></span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Orchestrated solutions across teams to patch historical catalog
                 data without disrupting customer experience
-              </p>
-              <p>
+              </li>
+              <li>
                 Proactively reduced complexity in the catalog to improve
                 developer experience and eliminate bugs
-              </p>
-              <p>
+              </li>
+              <li>
                 Led investigations into large-scale data discrepancies across
                 the entire catalog organization
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
           <div class="detail">
-            <i class="title"
-              >Software Development Engineer Intern - Worldwide Consumer</i
-            >
-            <p class="dates">June 2019 - August 2019</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <span class="title"
+                >Software Development Engineer Intern - Worldwide Consumer</span
+              >
+              <span class="dates"
+                ><time datetime="2019-06">June 2019</time> -
+                <time datetime="2019-08">August 2019</time></span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Worked across teams to implement a standard, reusable method of
                 recording interaction with React components
-              </p>
-              <p>
+              </li>
+              <li>
                 Designed and built a GUI to cleanly present these interactions
                 to developers, PMs, and UX designers alike
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
-        <div class="work single">
-          <h3>Tripadvisor</h3>
+        <div class="work">
           <div class="detail">
-            <i class="title">Security Operations Co-op</i>
-            <p class="dates">January 2019 - May 2019</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <h3>Tripadvisor</h3>
+              <span class="title">Security Operations Co-op</span>
+              <span class="dates"
+                ><time datetime="2019-01">January 2019</time> -
+                <time datetime="2019-05">May 2019</time></span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Consumed and processed data streams to detect and categorize
                 real-time security anomalies
-              </p>
-              <p>
+              </li>
+              <li>
                 Migrated existing RabbitMQ producers and consumers to Kafka,
                 doubling message throughput
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
-        <div class="work single">
-          <h3>Quickbase</h3>
+        <div class="work">
           <div class="detail">
-            <i class="title">Software Engineering Co-op</i>
-            <p class="dates">January 2018 - August 2018</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <h3>Quickbase</h3>
+              <span class="title">Software Engineering Co-op</span>
+              <span class="dates"
+                ><time datetime="2018-01">January 2018</time> -
+                <time datetime="2018-08">August 2018</time></span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Created a scalable dockerized microservice to separate
                 specialized functionality from an existing codebase
-              </p>
-              <p>
+              </li>
+              <li>
                 Designed intuitive graphical web interfaces with React and Redux
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
+      </section>
       <hr />
-      <div class="section education">
+      <section class="section education">
         <h2>Education</h2>
         <div class="element">
-          <h3>
-            Northeastern University<span class="right"
-              >September 2016 - May 2020</span
+          <div class="edu-head">
+            <h3>Northeastern University</h3>
+            <span class="dates"
+              ><time datetime="2016-09">September 2016</time> -
+              <time datetime="2020-05">May 2020</time></span
             >
-          </h3>
+          </div>
           <div class="description">
             <p>
               B.S. in Computer Science from Khoury College of Computer Science -
               3.7/4.0 GPA
             </p>
             <p>
-              Courses: Compilers, Software Development, Networks & Distributed
+              Courses: Compilers, Software Development, Networks &amp; Distributed
               Systems, Algorithms, OOD, Systems
             </p>
           </div>
         </div>
-      </div>
+      </section>
       <hr />
-      <div class="section knowledge">
+      <section class="section knowledge">
         <h2>Skills</h2>
-        <div class="element">
-          <h3 id="languages">Languages</h3>
-          <div class="description">
-            <p>
-              Dart, Java, Python, TypeScript/JavaScript, CSS (Sass/SCSS), HTML,
-              Bash, SQL
-            </p>
-          </div>
-        </div>
-        <div class="element">
-          <h3 id="technologies">Technologies</h3>
-          <div class="description">
-            <p>
-              Angular, Bazel, Git, AWS, Spring, Flask, Docker, Linux, React,
-              Vue, Redux, jQuery, Jenkins, SDL
-            </p>
-          </div>
-        </div>
-      </div>
+        <dl class="skills">
+          <dt id="languages">Languages</dt>
+          <dd>
+            Dart, Java, Python, TypeScript/JavaScript, CSS (Sass/SCSS), HTML,
+            Bash, SQL
+          </dd>
+          <dt id="technologies">Technologies</dt>
+          <dd>
+            Angular, Bazel, Git, AWS, Spring, Flask, Docker, Linux, React, Vue,
+            Redux, jQuery, Jenkins, SDL
+          </dd>
+        </dl>
+      </section>
       <hr />
-      <div class="section projects">
+      <section class="section projects">
         <h2>Personal Projects</h2>
-        <div class="work single">
-          <h3>dingbat</h3>
+        <div class="work">
           <div class="detail">
-            <a class="title" href="https://github.com/mattrbeck/dingbat"
-              >github.com/mattrbeck/dingbat</a
-            >
-            <p class="dates">May 2020 - Present</p>
-            <div class="points">
-              <p>
+            <div class="role-head">
+              <h3>dingbat</h3>
+              <a class="title" href="https://github.com/mattrbeck/dingbat"
+                >github.com/mattrbeck/dingbat</a
+              >
+              <span class="dates"
+                ><time datetime="2020-05">May 2020</time> - Present</span
+              >
+            </div>
+            <ul class="points">
+              <li>
                 Built a Game Boy (Color) (Advance) emulator with a focus on
                 accuracy and readability
-              </p>
-              <p>
+              </li>
+              <li>
                 Supports cycle-accurate Game Boy graphics and audio emulation,
                 featuring many emulated hardware quirks
-              </p>
-              <p>
+              </li>
+              <li>
                 Builds on both Linux, macOS, and WASM with regression testing
                 and releases managed in Github Actions
-              </p>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
-    </div>
-    <div id="print-button" onclick="window.print()">
-      <img src="img/printer.svg" alt="printer icon" />
-      <p>Print</p>
-    </div>
+      </section>
+    </main>
+    <button type="button" id="print-button" onclick="window.print()">
+      <img src="img/printer.svg" alt="" width="14" height="14" />
+      Print
+    </button>
     <script type="module">
       import { startCoastalGold } from "/js/coastal-theme.js";
       startCoastalGold();

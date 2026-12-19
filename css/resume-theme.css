@@ -94,6 +94,8 @@ html[data-dark="true"] {
 
 @media screen {
   html:not([data-palette="original"]) body {
+    display: flow-root;
+    box-sizing: border-box;
     min-height: 100dvh;
     background-color: var(--sky-0);
     background-image: var(--sky-bg);

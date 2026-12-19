@@ -1,33 +1,44 @@
-@font-face {
-  font-family: GoogleSans-Regular;
-  src: url(GoogleSans-Regular.ttf);
-}
-
 html,
 body,
+main,
+header,
+section,
+address,
 div,
 h1,
 h2,
 h3,
 p,
+ul,
+li,
+dl,
+dt,
+dd,
 i,
 b,
 a {
   margin: 0;
   padding: 0;
   font-family: "Times New Roman", Times, serif;
-  line-height: 1.2em;
+  line-height: 1.2;
+}
+
+address {
+  font-style: normal;
 }
 
 body {
+  display: flow-root; /* Contain .resume vertical margin so min-height: 100dvh doesn't overflow */
+  box-sizing: border-box;
   background: #eef2f5;
 }
 
 .resume {
+  box-sizing: border-box;
   background: #ffffff;
-  border: transparent solid 0.5in;
-  width: 7.5in;
-  height: 10in;
+  width: 8.5in;
+  height: 11in;
+  padding: 0.5in;
   overflow: hidden;
   margin: 40px auto;
   outline: 1px solid #cccccc;
@@ -41,10 +52,14 @@ h1 {
 h2,
 h3,
 p,
+li,
+dt,
+dd,
 i,
 b,
 span,
-a {
+a,
+time {
   font-size: 11pt;
 }
 
@@ -62,11 +77,6 @@ hr {
   font-size: inherit;
 }
 
-.right {
-  float: right;
-  font-weight: normal;
-}
-
 .center {
   text-align: center;
 }
@@ -74,17 +84,19 @@ hr {
 .element,
 .description,
 .work,
+.skills,
 .work > .detail > .points {
   margin-left: 0.25in; /* Base indent spacing. */
 }
 
-#languages,
-#technologies {
-  position: absolute; /* Allow the descriptions to be set to the right. */
+.skills {
+  display: grid;
+  grid-template-columns: minmax(1in, auto) 1fr;
+  column-gap: 0.1in;
 }
 
-.knowledge .description {
-  margin-left: 1in; /* Set the descriptions to the right of the skill types. */
+.skills dt {
+  font-weight: bold;
 }
 
 .work,
@@ -92,35 +104,53 @@ hr {
   margin-bottom: 0.1in; /* Spacing between each detail block. */
 }
 
-.detail > .dates {
-  float: right;
+/* Trailing right-aligned date: stays on the last line of the title when room
+   permits, otherwise wraps right-aligned onto its own line with no extra gap.
+   flow-root keeps the floated date from colliding with bullets below. */
+.role-head,
+.edu-head {
+  display: flow-root;
+  font-size: 11pt;
 }
 
-.detail > .points > p {
-  text-indent: -0.1in; /* Dedent the first line to offset bullet point. */
-  padding-left: 0.1in; /* Indent the whole block to realign. */
-}
-
-.detail > .points > p::before {
-  content: "\2022  "; /* Add a bullet point before the item. */
-  opacity: 0.8; /* Reduce the visual weight of the bullet point. */
-}
-
-.work.single > h3 {
+.role-head h3,
+.edu-head h3 {
   display: inline;
 }
 
-.work.single > h3::after {
-  content: " - ";
+.role-head .title {
+  font-style: italic;
+}
+
+.dates {
+  float: right;
+  margin-left: 0.5em;
+  white-space: nowrap;
   font-weight: normal;
 }
 
-.work.single > .detail {
-  display: inline;
+.detail > .points,
+.element > .description {
+  clear: both;
 }
 
-.work:not(.single) > .detail,
-.work:not(.single) > .detail > .points {
+.detail > .points {
+  list-style: disc;
+  padding-left: 0.12in;
+}
+
+.detail > .points > li::marker {
+  opacity: 0.8; /* Reduce the visual weight of the bullet point. */
+}
+
+.work:has(> .detail:only-of-type) .role-head h3::after {
+  content: " - ";
+  content: " - " / "";
+  font-weight: normal;
+}
+
+.work:not(:has(> .detail:only-of-type)) > .detail,
+.work:not(:has(> .detail:only-of-type)) > .detail > .points {
   margin-left: 0.125in; /* Indent detail and its points each only a half-step. */
 }
 
@@ -129,12 +159,15 @@ hr {
   margin: 20px;
   right: 0;
   top: 0;
-  padding: 0 7px;
+  padding: 0 9px;
+  border: 0;
+  gap: 5px;
   letter-spacing: 0.5px;
   background-color: #4285f4;
   cursor: pointer;
   border-radius: 2px;
   color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
   font-size: 13px;
   height: 30px;
   text-transform: uppercase;
@@ -149,14 +182,15 @@ hr {
     0px 1px 5px 0px rgba(0, 0, 0, 0.2);
 }
 
-#print-button img {
-  height: 1em;
-  padding-right: 4px;
+#print-button:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 2px;
 }
 
-#print-button p {
-  font-family: GoogleSans-Regular;
-  font-size: 1em;
+#print-button img,
+#print-button svg {
+  height: 1em;
+  width: 1em;
 }
 
 @media screen and (max-width: 8.5in) {
@@ -175,22 +209,24 @@ hr {
     outline: none;
   }
 
-  .description > p {
+  .description > p,
+  .skills dd {
     text-indent: -0.1in; /* Dedent the first line to offset bullet point. */
     padding-left: 0.1in; /* Indent the whole block to realign. */
   }
 
-  .description > p::before {
+  .description > p::before,
+  .skills dd::before {
     content: "\2022  "; /* Add bullet points to remaining descriptions since lines wrap */
+    content: "\2022  " / "";
   }
 
-  #languages,
-  #technologies {
-    position: relative; /* Flow points under titles on mobile. */
+  .skills {
+    grid-template-columns: 1fr; /* Flow points under titles on mobile. */
   }
 
-  .knowledge .description {
-    margin-left: 0.25in; /* To reset the wide margin used on the standard view. */
+  .skills dd {
+    margin-left: 0.25in; /* Indent wrapped descriptions under skill labels. */
   }
 
   #print-button {
@@ -200,7 +236,17 @@ hr {
 
 @media print {
   @page {
+    size: letter;
     margin: 0;
+  }
+
+  html,
+  body {
+    width: 8.5in;
+    height: 11in;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
   }
 
   .resume {
