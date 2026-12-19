@@ -4,8 +4,9 @@
    content, and a gentle snow pile along the bottom edge.
    To remove after the season: delete css/winter.css and js/winter.js, and
    remove the two winter lines from index.html, about/index.html,
-   projects/index.html, blog/index.html, and blog/squarespace-threat/index.html.
-   The baseline Coastal Gold theme will then activate automatically. */
+   projects/index.html, blog/index.html, blog/squarespace-threat/index.html,
+   and resume/index.html. The baseline Coastal Gold theme will then activate
+   automatically. */
 
 :root {
   color-scheme: light dark;
@@ -103,7 +104,7 @@ body:not(:has(.ride-backdrop:not([hidden]))) .main-content {
   padding-bottom: calc(3.25em + env(safe-area-inset-bottom, 0px));
 }
 
-body:not(:has(.ride-backdrop:not([hidden]))) .header {
+body:not(:has(.ride-backdrop:not([hidden]))) .main-content > .header {
   background-color: var(--winter-sky-top);
   background-image: linear-gradient(
     to bottom,
@@ -195,7 +196,7 @@ body:has(.ride-backdrop)::after {
 .ride-backdrop svg a:nth-of-type(5) .ride-fill { --ride-fill: var(--winter-fill-4); fill: var(--ride-fill); }
 
 .ride-backdrop a:hover .ride-fill,
-.ride-backdrop a:focus .ride-fill,
+.ride-backdrop a:focus-visible .ride-fill,
 .ride-backdrop a.active .ride-fill {
   filter: none;
 }
@@ -212,7 +213,7 @@ body:has(.ride-backdrop)::after {
 .ride-backdrop svg a:nth-of-type(5) .ride-line { opacity: 0.4 !important; }
 
 .ride-backdrop a:hover .ride-line,
-.ride-backdrop a:focus .ride-line,
+.ride-backdrop a:focus-visible .ride-line,
 .ride-backdrop a.active .ride-line {
   stroke: var(--primary);
   stroke-width: 1.8;
@@ -234,7 +235,7 @@ body:has(.ride-backdrop)::after {
   text-decoration-color: color-mix(in oklab, var(--primary) 50%, var(--winter-accent));
 }
 
-.links a:hover {
+.links a:is(:hover, :focus-visible) {
   color: var(--background);
 }
 
@@ -274,7 +275,7 @@ body:has(.ride-backdrop)::after {
   transform: scaleX(-1);
 }
 
-.socials a:hover {
+.socials a:is(:hover, :focus-visible) {
   border-color: var(--winter-accent);
   background: color-mix(in oklab, var(--background) 68%, transparent);
 }
@@ -343,6 +344,154 @@ body:has(.ride-backdrop)::after {
   55% { transform: rotate(-9deg) translateY(0) scale(0.97, 1.04); }
   80% { transform: rotate(-19deg) scale(1.02); }
   100% { transform: rotate(-16deg) scale(1); }
+}
+
+/* Resume page: crisp white US-Letter sheet on the winter sky desk (desktop)
+   and edge-to-edge themed paper on mobile (<= 8.5in). Specificity matches
+   resume-theme.css so winter still wins if JS is disabled. */
+@media screen {
+  html:not([data-palette="original"]) body:has(.resume) {
+    display: flow-root;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    background-color: var(--winter-sky-top);
+    background-image: linear-gradient(
+      to bottom,
+      var(--winter-sky-top) 0%,
+      var(--winter-sky-mid) 66%
+    );
+  }
+
+  html:not([data-palette="original"]) .resume {
+    position: relative;
+    z-index: 3;
+    background: #ffffff;
+    color: #141414;
+    outline: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+    box-shadow: 0 10px 30px rgba(20, 20, 24, 0.09), 0 1px 3px rgba(20, 20, 24, 0.06);
+  }
+
+  html:not([data-palette="original"]) #print-button {
+    z-index: 4;
+    top: env(safe-area-inset-top, 0px);
+    right: env(safe-area-inset-right, 0px);
+    height: 34px;
+    padding: 0 13px;
+    gap: 5px;
+    border-radius: 999px;
+    background-color: #203c58;
+    color: #edf3fa;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  html:not([data-palette="original"]) #print-button:hover {
+    background-color: #2c4f72;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  }
+
+  html:not([data-palette="original"]) #print-button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  html:not([data-palette="original"]) .resume {
+    outline-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.36);
+  }
+
+  html:not([data-palette="original"]) #print-button {
+    background-color: color-mix(in srgb, #1a2c40 88%, transparent);
+    border-color: var(--borders);
+  }
+
+  html:not([data-palette="original"]) #print-button:hover {
+    background-color: color-mix(in srgb, #263f5a 96%, transparent);
+  }
+}
+
+@media screen and (max-width: 8.5in) {
+  html:not([data-palette="original"]) body:has(.resume) {
+    color: var(--primary);
+    padding:
+      calc(16px + env(safe-area-inset-top, 0px))
+      calc(14px + env(safe-area-inset-right, 0px))
+      calc(3.25em + env(safe-area-inset-bottom, 0px))
+      calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  html:not([data-palette="original"]) .resume {
+    background: transparent;
+    color: var(--primary);
+    outline: none;
+    box-shadow: none;
+  }
+
+  html:not([data-palette="original"]) .resume a,
+  html:not([data-palette="original"]) .resume a:visited {
+    color: var(--winter-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--winter-accent) 46%, transparent);
+    text-underline-offset: 2px;
+  }
+
+  html:not([data-palette="original"]) .resume a:is(:hover, :focus-visible) {
+    text-decoration-color: var(--winter-accent);
+  }
+
+  html:not([data-palette="original"]) .resume hr {
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+    margin: 0.45em 0 0.55em;
+  }
+
+  html:not([data-palette="original"]) .resume .dates {
+    color: color-mix(in oklab, var(--primary) 74%, var(--winter-sky-mid));
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .resume {
+    background: #ffffff !important;
+    color: #000000 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  .resume a,
+  .resume a:visited {
+    color: #2a5db0 !important;
+    text-decoration: none !important;
+  }
+
+  .resume .dates {
+    color: inherit !important;
+  }
+
+  .resume hr {
+    border: revert !important;
+  }
+
+  .winter-canvas,
+  body::before,
+  body::after {
+    display: none !important;
+  }
 }
 
 @media (forced-colors: active) {
