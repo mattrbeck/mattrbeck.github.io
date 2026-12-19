@@ -55,8 +55,8 @@ function rideStats(ride) {
 
 function rideDate(ride) {
   const date = new Date(ride.start_date_local);
-  const opts = { month: "short", day: "numeric" };
-  if (date.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  const opts = { month: "short", day: "numeric", timeZone: "UTC" };
+  if (date.getUTCFullYear() !== new Date().getUTCFullYear()) opts.year = "numeric";
   return date.toLocaleDateString("en-US", opts);
 }
 
