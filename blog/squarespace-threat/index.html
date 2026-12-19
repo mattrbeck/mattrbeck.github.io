@@ -10,10 +10,19 @@
       name="description"
       content="Squarespace sold me a domain then threatened my account for owning it"
     />
+    <link rel="canonical" href="https://mattrb.com/blog/squarespace-threat/" />
+    <meta property="og:title" content="Squarespace sold me a domain then threatened my account for owning it" />
+    <meta
+      property="og:description"
+      content="Squarespace sold me a domain then threatened my account for owning it"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://mattrb.com/blog/squarespace-threat/" />
     <meta
       content="width=device-width, initial-scale=1, viewport-fit=cover"
       name="viewport"
     />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
       content="#f9f9ff"
@@ -25,12 +34,12 @@
       media="(prefers-color-scheme: dark)"
     />
 
-    <link rel="stylesheet" type="text/css" href="/css/reset.css" />
-    <link rel="stylesheet" type="text/css" href="/css/defaults.css" />
-    <link rel="stylesheet" type="text/css" href="/blog/post.css" />
+    <link rel="stylesheet" href="/css/reset.css" />
+    <link rel="stylesheet" href="/css/defaults.css" />
+    <link rel="stylesheet" href="/blog/post.css" />
     <link rel="stylesheet" href="/css/coastal-theme.css" />
     <!-- Seasonal winter theme -->
-    <link rel="stylesheet" type="text/css" href="/css/winter.css" />
+    <link rel="stylesheet" href="/css/winter.css" />
     <script>
       try {
         if (document.querySelector('link[href="/css/winter.css"]')) {
@@ -60,7 +69,7 @@
       sizes="96x96"
     />
     <link rel="icon" type="image/svg+xml" href="/img/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/img/favicon/favicon.ico" />
+    <link rel="icon" href="/img/favicon/favicon.ico" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -68,22 +77,40 @@
     />
     <meta name="apple-mobile-web-app-title" content="mattrb.com" />
     <link rel="manifest" href="/img/favicon/site.webmanifest" />
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": { "href_matches": "/*" },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div class="main-content">
-      <p class="header">
-        <a href="/" class="name">Matthew Beck</a>
-        <a href="/blog" class="blog">Blog</a>
-      </p>
-      <div class="content">
-        <h1 class="title">
-          Squarespace sold me a domain then threatened my account for owning it
-        </h1>
-        <time class="date" datetime="2026-05-21">April 21st, 2026</time>
-        <div class="banner">
-          <img src="./murphy.avif" alt="A photo of my dog, Murphy." />
-          <i>A photo of my dog, Murphy.</i>
-        </div>
+      <header class="header">
+        <nav aria-label="Breadcrumb">
+          <a href="/" class="name">Matthew Beck</a>
+          <a href="/blog/" class="blog">Blog</a>
+        </nav>
+      </header>
+      <main>
+        <article class="content">
+          <h1 class="title">
+            Squarespace sold me a domain then threatened my account for owning it
+          </h1>
+          <time class="date" datetime="2026-04-21">April 21st, 2026</time>
+          <figure class="banner">
+            <img
+              src="./murphy.avif"
+              width="2016"
+              height="1008"
+              alt="A fluffy cream golden retriever lying upside down in a shaggy gray dog bed, grinning at the camera"
+            />
+            <figcaption>A photo of my dog, Murphy.</figcaption>
+          </figure>
         <p class="first-paragraph">
           What would you do if you lost access to your email account? What would
           your next few days or weeks look like? My email is the key to
@@ -123,7 +150,7 @@
         <p>
           The specific domain I purchased is relevant, so I’ll describe it
           briefly. Steam (the game distribution service) surfaces user profiles
-          on URLs like `steamcommunity.com/profiles/12345`. Many non-affiliated
+          on URLs like <code>steamcommunity.com/profiles/12345</code>. Many non-affiliated
           services provide insight into a Steam user’s data, game history, match
           performance, etc. for various games. For example, Leetify (arbitrary
           example) provides in-depth overviews of a Steam user’s Counter Strike
@@ -133,8 +160,8 @@
           There are more than a handful of these non-affiliated services that
           have registered domain hacks to make it easy to jump from a Steam user
           profile to a page on their own site. Using the same example as above,
-          changing the TLD in `steamcommunity.com/profiles/12345` to
-          `steamcommunity.gg/profiles/12345` provides users with a shortcut to
+          changing the TLD in <code>steamcommunity.com/profiles/12345</code> to
+          <code>steamcommunity.gg/profiles/12345</code> provides users with a shortcut to
           jump to a user’s Leetify profile. The intention is not deception, but
           rather to give a user a shortcut versus copying and pasting the
           profile URL.
@@ -154,7 +181,7 @@
           Fast-forward a couple weeks and I realized the domain was no longer in
           my account and I’d been refunded. I reached out to support to inquire.
         </p>
-        <aside class="aside">
+        <aside>
           <p>
             Squarespace support’s verification process is excessive and
             invasive. I reached out through the form on the support site and
@@ -194,13 +221,13 @@
           reason, and to enforce our Acceptable Use Policy in our sole
           discretion.”
         </p>
-        <aside class="quote">
+        <blockquote>
           <p>
             We reserve the right to suspend your Account at any time and for any
             reason, and to enforce our Acceptable Use Policy in our sole
             discretion.
           </p>
-        </aside>
+        </blockquote>
         <p>
           This reads to me as a threat against my account. This left me
           genuinely worried that I’d lose my primary domain, my primary email,
@@ -260,7 +287,8 @@
           placeholder in the hopes I’ll still be able to acquire the domain when
           it expires this year.
         </p>
-      </div>
+        </article>
+      </main>
     </div>
     <script type="module">
       if (!document.querySelector('link[href="/css/winter.css"]')) {

@@ -1,21 +1,16 @@
-@view-transition {
-  navigation: auto;
-}
-
 .personal-info {
   display: flex;
-  height: 4em;
-
+  align-items: center;
+  gap: 1em;
   margin-bottom: 1em;
 }
 
 .profile-pic {
   border-radius: 40%;
-  height: 100%;
-}
-
-.name-and-title {
-  margin-left: 1em;
+  width: 4em;
+  height: 4em;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 .name {
@@ -31,10 +26,8 @@
   gap: 1em;
 
   a {
-    color: var(--primary);
     text-decoration: underline;
     text-decoration-color: var(--primary);
-    transition: text-decoration-color 200ms;
 
     background: linear-gradient(
         to left,
@@ -43,17 +36,20 @@
       )
       right;
     background-size: 200%;
-    transition: 200ms ease-out;
+    transition:
+      background-position 200ms ease-out,
+      color 200ms ease-out,
+      text-decoration-color 200ms ease-out;
 
-    &[href="about"] {
+    &[href="/about/"] {
       view-transition-name: about;
     }
-    &[href="projects"] {
+    &[href="/projects/"] {
       view-transition-name: projects;
     }
   }
 
-  a:hover {
+  a:is(:hover, :focus-visible) {
     background-position: left;
     color: var(--background);
   }
@@ -71,11 +67,15 @@
   gap: 0.3em;
 
   text-decoration: none;
-  color: var(--primary);
   border: 1px solid var(--borders);
   border-radius: 100vmax; /* always rounded */
   width: fit-content;
   padding: 0.1em 0.4em;
+  transition: border-color 180ms ease;
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--primary);
+  }
 
   svg {
     width: 1em;

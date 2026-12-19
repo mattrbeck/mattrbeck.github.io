@@ -1,27 +1,28 @@
-:root {
-  --background: #f9f9ff;
-  --primary: #141414;
-  --borders: #aaaaaa;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
 
-  font-family: "Josefin Sans", sans-serif;
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f9f9ff, #111116);
+  --primary: light-dark(#141414, #efefef);
+  --borders: light-dark(#aaaaaa, #cfcfcf);
+  --font-sans: "Josefin Sans", sans-serif;
+  --font-serif: "Crimson Pro", serif;
+
+  font-family: var(--font-sans);
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #111116;
-    --primary: #efefef;
-    --borders: #cfcfcf;
-  }
 }
 
 body {
   color: var(--primary);
   background-color: var(--background);
   align-content: center;
-  height: 100dvh;
+  min-height: 100dvh;
 }
 
 a {
@@ -35,5 +36,28 @@ a {
 }
 
 .header {
+  font-size: 1.5em;
+  background-color: var(--background);
+  position: sticky;
+  top: 0;
   z-index: 1; /* Keep the sub-page header rendered on top of other view-transition-name elements */
+
+  :is(h1, .blog) {
+    display: inline;
+    font-size: 1em;
+    font-weight: 400;
+    text-decoration: none;
+
+    &::before {
+      content: " > ";
+      content: " > " / "";
+    }
+  }
+}
+
+.name {
+  font-weight: 600;
+  text-decoration: none;
+
+  view-transition-name: name;
 }

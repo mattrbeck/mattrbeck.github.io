@@ -1,44 +1,6 @@
-@view-transition {
-  navigation: auto;
-}
-
 :root {
-  --blog-aside: #e8e8f8;
-  --blog-quote: #fff6e5;
-}
-
-.content :not(h1, h2, h3, h4, h5, h6) {
-  font-family: "Crimson Pro", serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --blog-aside: #1e1e2a;
-    --blog-quote: #2a2118;
-  }
-}
-
-.header {
-  font-size: 1.5em;
-  background-color: var(--background);
-  position: sticky;
-  top: 0;
-
-  .blog::before {
-    content: " > ";
-  }
-
-  .blog {
-    text-decoration: none;
-  }
-}
-
-.name {
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--primary);
-
-  view-transition-name: name;
+  --blog-aside: light-dark(#e8e8f8, #1e1e2a);
+  --blog-quote: light-dark(#fff6e5, #2a2118);
 }
 
 .blog {
@@ -58,25 +20,38 @@
 }
 
 .main-content {
-  width: min(90%, 800px);
+  width: min(90%, 65ch);
 }
 
 .content {
-  :is(p, h1, h2, aside) {
+  font-family: var(--font-serif);
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-sans);
+    line-height: 1.3;
+  }
+
+  :is(p, h1, h2, aside, blockquote) {
     padding-top: 1em;
   }
 
-  :is(p, i, li) {
+  :is(p, li) {
     font-size: 1.125rem;
   }
 
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.86em;
+    padding: 0.08em 0.3em;
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+
   h1 {
-    line-height: 1.3;
     font-size: 1.5em;
   }
 
   h2 {
-    line-height: 1.3;
     font-size: 1.2em;
   }
 
@@ -89,21 +64,22 @@
 
     img {
       width: min(100%, 400px);
+      height: auto;
       border-radius: 1em;
     }
 
-    i {
-      padding-top: 0;
+    figcaption {
+      font-style: italic;
       font-size: 1rem;
     }
   }
 
-  aside {
+  aside,
+  blockquote {
     padding: 1em;
     border-radius: 1em;
     margin-top: 1em;
-    margin-left: 0.5em;
-    margin-right: 0.5em;
+    margin-inline: 0.5em;
 
     > p:first-child {
       padding-top: 0;
@@ -113,29 +89,30 @@
     &::before {
       font-size: 1.125rem;
     }
+  }
 
-    &.quote {
-      background-color: var(--blog-quote);
+  blockquote {
+    background-color: var(--blog-quote);
 
-      &::before {
-        content: "\201C";
-        float: left;
-        font-size: 2.5rem;
-        line-height: 0.5;
-        margin-right: 0.5rem;
-        margin-bottom: -1.4rem;
-        margin-top: 0.5rem;
-        font-weight: 300;
-      }
+    &::before {
+      content: "\201C";
+      content: "\201C" / "";
+      float: left;
+      font-size: 2.5rem;
+      line-height: 0.5;
+      margin-right: 0.5rem;
+      margin-bottom: -1.4rem;
+      margin-top: 0.5rem;
+      font-weight: 300;
     }
+  }
 
-    &.aside {
-      background-color: var(--blog-aside);
+  aside {
+    background-color: var(--blog-aside);
 
-      &::before {
-        content: "Aside";
-        text-decoration: underline;
-      }
+    &::before {
+      content: "Aside";
+      text-decoration: underline;
     }
   }
 }

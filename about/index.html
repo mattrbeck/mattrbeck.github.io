@@ -7,10 +7,16 @@
 
     <title>Matthew Beck &gt; About</title>
     <meta name="description" content="Some things to know about me." />
+    <link rel="canonical" href="https://mattrb.com/about/" />
+    <meta property="og:title" content="Matthew Beck > About" />
+    <meta property="og:description" content="Some things to know about me." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mattrb.com/about/" />
     <meta
       content="width=device-width, initial-scale=1, viewport-fit=cover"
       name="viewport"
     />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="theme-color"
       content="#f9f9ff"
@@ -22,12 +28,12 @@
       media="(prefers-color-scheme: dark)"
     />
 
-    <link rel="stylesheet" type="text/css" href="/css/reset.css" />
-    <link rel="stylesheet" type="text/css" href="/css/defaults.css" />
-    <link rel="stylesheet" type="text/css" href="styles.css" />
+    <link rel="stylesheet" href="/css/reset.css" />
+    <link rel="stylesheet" href="/css/defaults.css" />
+    <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="/css/coastal-theme.css" />
     <!-- Seasonal winter theme -->
-    <link rel="stylesheet" type="text/css" href="/css/winter.css" />
+    <link rel="stylesheet" href="/css/winter.css" />
     <script>
       try {
         if (document.querySelector('link[href="/css/winter.css"]')) {
@@ -57,7 +63,7 @@
       sizes="96x96"
     />
     <link rel="icon" type="image/svg+xml" href="/img/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/img/favicon/favicon.ico" />
+    <link rel="icon" href="/img/favicon/favicon.ico" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -65,14 +71,26 @@
     />
     <meta name="apple-mobile-web-app-title" content="mattrb.com" />
     <link rel="manifest" href="/img/favicon/site.webmanifest" />
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": { "href_matches": "/*" },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div class="main-content">
-      <p class="header">
-        <a href="/" class="name">Matthew Beck</a>
-        <span class="about">About Me</span>
-      </p>
-      <div class="content">
+      <header class="header">
+        <nav aria-label="Breadcrumb">
+          <a href="/" class="name">Matthew Beck</a>
+          <h1 class="about" aria-current="page">About Me</h1>
+        </nav>
+      </header>
+      <main class="content">
         <p>
           Hi, I'm Matthew Beck. I'm a software developer at Google where I work
           on the <a href="https://angular.dev">Angular</a> and AngularDart web
@@ -90,7 +108,7 @@
           When I'm not at my desk, you'll find me cycling with friends, walking
           my dog, and playing board games with my wonderful partner.
         </p>
-      </div>
+      </main>
     </div>
     <script type="module">
       if (!document.querySelector('link[href="/css/winter.css"]')) {

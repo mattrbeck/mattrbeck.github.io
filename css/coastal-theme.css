@@ -179,10 +179,13 @@ body {
   text-decoration-color: color-mix(in oklab, var(--primary) 58%, transparent);
   background: linear-gradient(to left, transparent 50%, var(--primary) 50%) right;
   background-size: 200%;
-  transition: 200ms ease-out;
+  transition:
+    background-position 200ms ease-out,
+    color 200ms ease-out,
+    text-decoration-color 200ms ease-out;
 }
 
-.links a:hover {
+.links a:is(:hover, :focus-visible) {
   background-position: left;
   color: var(--sky-1);
 }
@@ -196,7 +199,7 @@ body {
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
-.socials a:hover {
+.socials a:is(:hover, :focus-visible) {
   border-color: var(--primary);
   background: color-mix(in oklab, var(--primary) 10%, var(--pill-bg));
 }
@@ -237,7 +240,7 @@ body {
 .ride-backdrop svg a:nth-of-type(5) .ride-fill { fill: url(#ridge-grad-4); }
 
 .ride-backdrop a:hover .ride-fill,
-.ride-backdrop a:focus .ride-fill,
+.ride-backdrop a:focus-visible .ride-fill,
 .ride-backdrop a.active .ride-fill {
   filter: var(--hover-filter);
 }
@@ -250,7 +253,7 @@ body {
 }
 
 .ride-backdrop a:hover .ride-line,
-.ride-backdrop a:focus .ride-line,
+.ride-backdrop a:focus-visible .ride-line,
 .ride-backdrop a.active .ride-line {
   stroke: var(--hover-stroke);
   stroke-width: 1.55;
@@ -353,8 +356,8 @@ html:not(:has(.ride-backdrop:not([hidden])))::after {
     border-width: 1.5px;
   }
 
-  aside.aside,
-  aside.quote {
+  .content aside,
+  .content blockquote {
     outline: 1px solid var(--borders);
   }
 }
