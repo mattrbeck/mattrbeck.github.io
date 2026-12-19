@@ -409,7 +409,7 @@ export function startCoastalGold(refs = {}) {
   const update = (durationMs = 0) => {
     const now = new Date();
     const clampDark = darkMql.matches;
-    const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}:${clampDark}`;
+    const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}:${now.getTimezoneOffset()}:${clampDark}`;
     if (key !== lastKey) {
       lastKey = key;
       solar = computeSolarDay();
