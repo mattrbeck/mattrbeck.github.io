@@ -27,8 +27,9 @@
   mask-image: linear-gradient(to top, black 70%, transparent);
 }
 
-.ride-backdrop a {
-  outline: none;
+.ride-backdrop a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .ride-line {
@@ -43,7 +44,7 @@
 }
 
 .ride-backdrop a:hover .ride-line,
-.ride-backdrop a:focus .ride-line,
+.ride-backdrop a:focus-visible .ride-line,
 .ride-backdrop a.active .ride-line {
   opacity: 0.95;
 }
@@ -57,7 +58,7 @@
 }
 
 .ride-backdrop a:hover .ride-fill,
-.ride-backdrop a:focus .ride-fill,
+.ride-backdrop a:focus-visible .ride-fill,
 .ride-backdrop a.active .ride-fill {
   fill: color-mix(in oklab, var(--primary) 7%, var(--ride-fill, var(--background)));
 }

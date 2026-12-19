@@ -109,7 +109,7 @@ function smoothed(ride, opts) {
 // Catmull-Rom spline through the points, as cubic beziers, so the profile
 // flows through samples instead of connecting them with straight segments.
 function splinePath(pts) {
-  const n = (v) => v.toFixed(1);
+  const n = (v) => v.toFixed(1).replace(/\.0$/, "");
   let d = `M${n(pts[0][0])},${n(pts[0][1])}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] ?? pts[i];
@@ -120,14 +120,19 @@ function splinePath(pts) {
     const c1y = p1[1] + (p2[1] - p0[1]) / 6;
     const c2x = p2[0] - (p3[0] - p1[0]) / 6;
     const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += `C${n(c1x)},${n(c1y)} ${n(c2x)},${n(c2y)} ${n(p2[0])},${n(p2[1])}`;
+    // Catmull-Rom c1[i+1] is the exact reflection of c2[i] across p[i+1], so
+    // smooth cubic S commands match the geometry with a third fewer numbers.
+    d +=
+      i === 0
+        ? `C${n(c1x)},${n(c1y)} ${n(c2x)},${n(c2y)} ${n(p2[0])},${n(p2[1])}`
+        : `S${n(c2x)},${n(c2y)} ${n(p2[0])},${n(p2[1])}`;
   }
   return d;
 }
 
 export function renderBackdrop(activities, options = {}) {
   const opts = { ...DEFAULTS, ...options };
-  const rides = [...activities].sort(
+  const rides = activities.toSorted(
     (a, b) => new Date(a.start_date_local) - new Date(b.start_date_local),
   );
   const altitudes = rides.map((r) => smoothed(r, opts));
@@ -236,22 +241,24 @@ export function renderBackdrop(activities, options = {}) {
     );
   });
 
-  // Per-ride rules: hover/focus on the nth line (or .active set by the
-  // touch script) reveals the nth chip; below a per-chip breakpoint the
-  // chip stacks title-over-stats and drops the separator.
+  // Per-ride rules: hover/focus-visible on the nth line (or .active set by the
+  // touch script) reveals the nth chip; below a per-chip breakpoint the chip
+  // stacks title-over-stats and drops the separator. Emitted as the first child
+  // of .ride-backdrop wrapped in prelude-less @scope so it is valid HTML in
+  // <body> (whatwg/html#13007) while keeping the backdrop block self-contained.
   const rules = chipData.map((chip, i) => {
     // chip width (label + padding) at 0.85em font, plus side margins, in rem
     const stackBelowRem = (chip.labelEm + 1.2) * 0.85 + 1.5;
     return (
-      `.ride-backdrop:has(svg a:nth-of-type(${i + 1}):hover) #ride-chip-${i},\n` +
-      `.ride-backdrop:has(svg a:nth-of-type(${i + 1}):focus) #ride-chip-${i},\n` +
-      `#ride-chip-${i}.active { opacity: 1; }\n` +
-      `@media (max-width: ${stackBelowRem.toFixed(1)}rem) {\n` +
-      `  #ride-chip-${i} { --stack: column; --sep-display: none; }\n` +
-      `}`
+      `  :scope:has(svg a:nth-of-type(${i + 1}):hover) #ride-chip-${i},\n` +
+      `  :scope:has(svg a:nth-of-type(${i + 1}):focus-visible) #ride-chip-${i},\n` +
+      `  #ride-chip-${i}.active { opacity: 1; }\n` +
+      `  @media (max-width: ${stackBelowRem.toFixed(1)}rem) {\n` +
+      `    #ride-chip-${i} { --stack: column; --sep-display: none; }\n` +
+      `  }`
     );
   });
-  parts.push(`<style>`, rules.join("\n"), `</style>`);
+  parts.unshift(`<style>\n@scope {\n${rules.join("\n")}\n}\n</style>`);
 
   return [`<div class="ride-backdrop">`, ...parts, `</div>`].join("\n");
 }
