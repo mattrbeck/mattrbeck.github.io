@@ -103,9 +103,6 @@
     inset: 0 0 auto 0;
     height: 100vh;
     height: 100lvh;
-  }
-
-  body:not(:has(.ride-backdrop)) .winter-canvas {
     z-index: 1;
     opacity: 0.78;
   }
@@ -318,6 +315,26 @@
     }
   }
 
+  .snow-toggle {
+    position: fixed;
+    z-index: 5;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--borders);
+    border-radius: 50%;
+    background: var(--background);
+    color: var(--primary);
+    font: bold 14px system-ui, sans-serif;
+    cursor: pointer;
+  }
+
+  .santa-hat:disabled {
+    pointer-events: none;
+  }
+
   /* Minimalist Santa hat perched on the 4em profile picture */
   .santa-hat {
     position: absolute;
@@ -344,7 +361,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .santa-hat:hover {
+    .santa-hat:enabled:hover {
       transform: rotate(-22deg) translateY(-1px) scale(1.04);
     }
 
@@ -507,6 +524,7 @@
       border: revert !important;
     }
 
+    .snow-toggle,
     .winter-sky,
     .winter-canvas,
     body::before,
@@ -516,6 +534,7 @@
   }
 
   @media (forced-colors: active) {
+    .snow-toggle,
     .winter-sky,
     .winter-canvas,
     .santa-hat,

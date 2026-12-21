@@ -10,7 +10,6 @@
   if (!container) return;
   const links = [...container.querySelectorAll("svg a")];
   const chips = [...container.querySelectorAll(".ride-chip")];
-  const touchOnly = matchMedia("(hover: none)");
   let active = null; // [link, chip]
 
   function clearActive() {
@@ -22,7 +21,7 @@
 
   links.forEach((link, i) => {
     link.addEventListener("click", (e) => {
-      if (touchOnly.matches && active?.[0] !== link) {
+      if (e.pointerType === "touch" && active?.[0] !== link) {
         e.preventDefault();
         clearActive();
         active = [link, chips[i]];

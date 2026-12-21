@@ -95,3 +95,14 @@
     view-transition-name: name;
   }
 }
+
+@layer overrides {
+  @media (prefers-reduced-motion: reduce) {
+    .links a,
+    .project details::details-content,
+    .santa-hat,
+    html::after {
+      transition: none;
+    }
+  }
+}

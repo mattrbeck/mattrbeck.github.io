@@ -114,6 +114,21 @@
   if (!g) return;
   document.body.append(snowCanvas);
 
+  const forcedColors = matchMedia("(forced-colors: active)");
+  const print = matchMedia("print");
+  let paused = false;
+  try { paused = sessionStorage.getItem("snow-paused") === "true"; } catch {}
+  const still = () => paused || motionMql.matches || forcedColors.matches || print.matches;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "snow-toggle";
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    try { sessionStorage.setItem("snow-paused", String(paused)); } catch {}
+    syncLoop();
+  });
+  document.body.append(toggle);
+
   const ridges = sampleRidges();
   const ridgeCount = ridges ? ridges.count : 0;
   const snowDepth = Array.from({ length: ridgeCount }, () => new Float32Array(COLS));
@@ -179,8 +194,8 @@
 
   // Mount boopable minimalist Santa hat onto .personal-info
   const personalInfo = document.querySelector(".personal-info");
+  const hat = document.createElement("button");
   if (personalInfo) {
-    const hat = document.createElement("button");
     hat.type = "button";
     hat.className = "santa-hat";
     hat.setAttribute("aria-label", "Wiggle Santa hat");
@@ -200,7 +215,7 @@
       '<path d="M14 31.2c1.8-.9 3.6-.9 5.4 0m4.8 1.2c1.8-.9 3.6-.9 5.4 0m4.6-1c1.6-.8 3.2-.8 4.8 0" stroke="rgba(165,150,130,0.45)" stroke-width="1" stroke-linecap="round"/>' +
       "</svg>";
     hat.addEventListener("click", () => {
-      if (motionMql.matches) return;
+      if (still()) return;
       hat.classList.remove("is-booped");
       void hat.offsetWidth;
       hat.classList.add("is-booped");
@@ -270,7 +285,7 @@
 
   // Gentle local snow swirl when clicking open space
   document.addEventListener("click", (e) => {
-    if (motionMql.matches || e.target.closest("a, button, summary, iframe")) return;
+    if (still() || e.target.closest("a, button, summary, iframe")) return;
     for (const f of flakes) {
       const dx = f.x - e.clientX;
       const dy = f.y - e.clientY;
@@ -287,7 +302,7 @@
   if (ridges) {
     ridges.links.forEach((link, r) => {
       const shake = () => {
-        if (motionMql.matches || !svgRect) return;
+        if (still() || !svgRect) return;
         const row = snowDepth[r];
         for (let c = 0; c < COLS; c += 2) {
           if (row[c] <= 0.8) continue;
@@ -395,7 +410,7 @@
     if (ridges && svgRect) {
       for (let r = 0; r < ridgeCount; r++) {
         // Fade snowdrifts & pines in softly alongside ride-backdrop's fill fade
-        const reveal = motionMql.matches ? 1 : Math.min(1, Math.max(0, (elapsed - (1.1 + r * 0.18)) / 0.95));
+        const reveal = still() ? 1 : Math.min(1, Math.max(0, (elapsed - (1.1 + r * 0.18)) / 0.95));
         if (reveal <= 0.01) continue;
         g.save();
         g.globalAlpha = reveal;
@@ -428,7 +443,7 @@
 
         for (const p of pines) {
           if (p.r !== r) continue;
-          const sway = motionMql.matches ? 0 : Math.sin(elapsed * 0.9 + p.phase) * 0.03;
+          const sway = still() ? 0 : Math.sin(elapsed * 0.9 + p.phase) * 0.03;
           drawPine(g, svgRect.left + p.x * svgRect.width, ridges.yAt(r, p.x, svgRect), p.s, sway, isDark);
         }
         g.restore();
@@ -510,7 +525,14 @@
   }
 
   function syncLoop() {
-    const shouldRun = !motionMql.matches && !document.hidden;
+    toggle.hidden = motionMql.matches || forcedColors.matches || print.matches;
+    toggle.title = paused ? "Resume snowfall" : "Pause snowfall";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.textContent = paused ? "▶" : "Ⅱ";
+    hat.disabled = still();
+    hat.setAttribute("aria-hidden", String(hat.disabled));
+    if (still()) elapsed = Math.max(elapsed, 4);
+    const shouldRun = !still() && !document.hidden;
     if (shouldRun && rafId === null) {
       nextFrame = lastTime = performance.now();
       rafId = requestAnimationFrame(tick);
@@ -527,9 +549,16 @@
   window.addEventListener("resize", () => resize(false));
   document.addEventListener("visibilitychange", syncLoop);
   darkMql.addEventListener("change", () => render(0));
-  motionMql.addEventListener("change", () => {
-    if (motionMql.matches) elapsed = Math.max(elapsed, 4);
+  for (const query of [motionMql, forcedColors, print]) {
+    query.addEventListener("change", () => {
+      syncLoop();
+      resize(true);
+    });
+  }
+  // Back/forward cache restores a frozen copy of the old page.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    try { paused = sessionStorage.getItem("snow-paused") === "true"; } catch {}
     syncLoop();
-    render(0);
   });
 })();
