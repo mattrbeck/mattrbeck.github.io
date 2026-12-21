@@ -13,6 +13,7 @@
 import { createServer } from "node:http";
 import { writeFileSync } from "node:fs";
 import { execFile } from "node:child_process";
+import { isPublicRide } from "./public-ride.mjs";
 import { cleanName, updateIndexHtml } from "./render-backdrop.mjs";
 
 const PORT = 8723;
@@ -70,7 +71,7 @@ function waitForOAuthCode() {
       const authUrl =
         "https://www.strava.com/oauth/authorize" +
         `?client_id=${clientId}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}` +
-        "&response_type=code&scope=activity:read_all";
+        "&response_type=code&scope=activity:read";
       console.log(`\nOpen this URL to authorize (waiting on port ${PORT}):\n\n  ${authUrl}\n`);
       if (process.platform === "darwin") execFile("open", [authUrl]);
     });
@@ -87,7 +88,7 @@ async function tokenRequest(params) {
       ...params,
     }),
   });
-  if (!res.ok) throw new Error(`Token exchange failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`Token exchange failed: ${res.status}`);
   return res.json();
 }
 
@@ -95,7 +96,7 @@ async function api(path, accessToken) {
   const res = await fetch(`https://www.strava.com/api/v3${path}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  if (!res.ok) throw new Error(`GET ${path} failed: ${res.status} ${await res.text()}`);
+  if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
   return res.json();
 }
 
@@ -127,21 +128,14 @@ if (refreshToken) {
 }
 
 const recent = await api("/athlete/activities?per_page=200", tokens.access_token);
-// Outdoor rides only: VirtualRide (Peloton/Zwift) also contains "Ride".
-const candidates = recent.filter(
-  (a) =>
-    (a.type === "Ride" || a.sport_type === "Ride" || a.sport_type === "GravelRide" ||
-      a.sport_type === "MountainBikeRide") &&
-    a.sport_type !== "VirtualRide" &&
-    !a.trainer,
-);
+const candidates = recent.filter(isPublicRide);
 
 // Relief requires the altitude stream, so the gain/relief filter happens
 // after fetching streams; keep going until enough rides qualify.
 const activities = [];
 for (const ride of candidates) {
   if (activities.length >= rideCount) break;
-  console.log(`Fetching streams: ${ride.name} (${(ride.distance / 1000).toFixed(1)} km)`);
+  console.log(`Fetching streams: ride ${ride.id} (${(ride.distance / 1000).toFixed(1)} km)`);
   const streams = await api(
     `/activities/${ride.id}/streams?keys=distance,altitude&key_by_type=true`,
     tokens.access_token,
@@ -149,11 +143,11 @@ for (const ride of candidates) {
   const altitude = streams.altitude?.data;
   const relief = altitude ? Math.max(...altitude) - Math.min(...altitude) : 0;
   if (!altitude || !streams.distance || relief === 0) {
-    console.warn(`  skipping ${ride.name}: no usable altitude stream (indoor ride?)`);
+    console.warn(`  skipping ride ${ride.id}: no usable altitude stream (indoor ride?)`);
     continue;
   }
   if (ride.total_elevation_gain < MIN_GAIN_METERS && relief < MIN_RELIEF_METERS) {
-    console.log(`  skipping ${ride.name}: too flat (${Math.round(ride.total_elevation_gain * 3.28084)} ft gain, ${Math.round(relief * 3.28084)} ft relief)`);
+    console.log(`  skipping ride ${ride.id}: too flat (${Math.round(ride.total_elevation_gain * 3.28084)} ft gain, ${Math.round(relief * 3.28084)} ft relief)`);
     continue;
   }
   activities.push({
@@ -183,7 +177,7 @@ for (const ride of candidates) {
 
 if (activities.length === 0) {
   console.error(
-    "No rides in your 200 most recent activities cleared the gain/relief bar.",
+    "No public rides in your 200 most recent activities cleared the gain/relief bar.",
   );
   process.exit(1);
 }
