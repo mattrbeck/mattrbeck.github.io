@@ -1,20 +1,5 @@
-// Minimal Coastal Gold (Subtle + Soft fog) solar color driver.
-// Pairs with ./solar.js, ./coastal-theme.css (or ./resume-theme.css), and the
-// tiny synchronous ./theme-preload.js snippet.
-//
-// All palette softening, 15 ridge gradient stops, sRGB bottom-color blending,
-// stars, moon, sun glow, and UI/blog/resume chrome tokens are computed in pure
-// CSS via color-mix(). This module only:
-//   1. Maps the current local time onto the seasonal/DST solar keyframes
-//      (clamping daytime to calm dark slate when OS Dark Mode is active).
-//   2. Steepens the predawn<->dawn and dusk<->twilight crossover so ink
-//      contrast clears WCAG AA across the day.
-//   3. Writes the raw keyframe variables, 3 contrast-checked reading overrides
-//      (--sky-read-3, --resume-link, --resume-muted), data-dark, and theme-color.
-//   4. Smoothly cross-fades in OKLab on binary OS flips, and caches settled
-//      values in sessionStorage so same-tab navigations / view transitions
-//      never flash.
-
+// Solar schedule and contrast corrections for the shared Coastal Gold palette.
+// CSS supplies no-script defaults and derives ridge and UI colors.
 import { computeSolarDay } from "./solar.js";
 
 const STORAGE_KEY = "coastal-theme";
@@ -89,7 +74,7 @@ function ensureContrast(fg, bgs, target, toward) {
     return Math.min(...bgLums.map((b) => contrast(y, b)));
   };
   for (let i = 0; i < 10 && minR(col) < target; i++) col = mixHex(col, toward, 0.28);
-  return col;
+  return minR(col) >= target ? col : toward;
 }
 
 const INK_LIGHT = "#f7f5f1";
@@ -275,22 +260,27 @@ export function materializeFrame(raw) {
   const midL = toLab(mixHex(raw.sky[1], raw.sky[2], 0.45))[0];
   const darkFactor = crispEase(clamp((0.66 - midL) / 0.16, 0, 1));
   const neutralBase = mixHex("#f9f9fb", "#111116", darkFactor);
-  const sky = raw.sky.map((c) => mixHex(neutralBase, c, 0.5));
-
-  const midY = relLum(mixHex(sky[1], sky[2], 0.45));
-  const isDark = contrast(midY, INK_LIGHT_Y) > contrast(midY, INK_DARK_Y);
+  const stops = raw.sky.map((c) => mixHex(neutralBase, c, 0.5));
+  const luminances = stops.map(relLum);
+  const worst = (ink) => Math.min(...luminances.map((y) => contrast(y, ink)));
+  const isDark = worst(INK_LIGHT_Y) > worst(INK_DARK_Y);
   const primary = isDark ? INK_LIGHT : INK_DARK;
-  const skyRead3 = ensureContrast(sky[3], [primary], 4.6, sky[0]);
+
+  // At twilight neither ink may work everywhere. Move only the offending
+  // stops toward the opposite pole, leaving headroom for the radial glow.
+  const sky = stops.map((c) =>
+    ensureContrast(c, [primary], 5.5, isDark ? "#000000" : "#ffffff")
+  );
   const resumeLink = ensureContrast(
     isDark ? mixHex("#8ec2e6", primary, 0.18) : mixHex("#1a4f78", primary, 0.18),
-    [sky[0], sky[1], skyRead3],
-    4.6,
+    sky,
+    5,
     primary
   );
   const resumeMuted = ensureContrast(
     mixHex(primary, sky[1], isDark ? 0.24 : 0.26),
-    [sky[0], sky[1], skyRead3],
-    4.8,
+    sky,
+    5,
     primary
   );
 
@@ -316,12 +306,15 @@ export function materializeFrame(raw) {
     "--sun-size": `${raw.sun.size.toFixed(1)}vw`,
     "--stars-opacity": (raw.stars * 0.56).toFixed(3),
     "--moon-opacity": (raw.moon * 0.68).toFixed(3),
-    "--sky-read-3": skyRead3,
+    "--sky-0": sky[0],
+    "--sky-1": sky[1],
+    "--sky-2": sky[2],
+    "--sky-3": sky[3],
     "--resume-link": resumeLink,
     "--resume-muted": resumeMuted,
   };
 
-  return { raw, sky, skyRead3, isDark, primary, resumeLink, resumeMuted, themeColor: sky[0], vars };
+  return { raw, sky, isDark, primary, resumeLink, resumeMuted, themeColor: sky[0], vars };
 }
 
 export function evaluateCoastalGold(solar, hour, schedule = buildSolarSchedule(solar)) {
@@ -348,7 +341,7 @@ export function persistTheme(theme, osDark = matchMedia("(prefers-color-scheme: 
   try {
     sessionStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ v: 1, t: Date.now(), d: osDark, k: String(theme.isDark), tc: theme.themeColor, vars: theme.vars })
+      JSON.stringify({ v: 2, t: Date.now(), d: osDark, k: String(theme.isDark), tc: theme.themeColor, vars: theme.vars })
     );
   } catch (_) {}
 }

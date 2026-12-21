@@ -48,7 +48,7 @@
           if (c) c.disabled = true;
         } else {
           var s = JSON.parse(sessionStorage.getItem("coastal-theme") || "null");
-          if (s && s.v === 1 && Date.now() - s.t < 900000 && s.d === matchMedia("(prefers-color-scheme:dark)").matches) {
+          if (s && s.v === 2 && Date.now() - s.t < 900000 && s.d === matchMedia("(prefers-color-scheme:dark)").matches) {
             var r = document.documentElement;
             r.dataset.dark = s.k;
             r.style.colorScheme = s.k === "true" ? "dark" : "light";
