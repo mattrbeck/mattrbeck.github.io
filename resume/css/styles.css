@@ -1,262 +1,266 @@
-html,
-body,
-main,
-header,
-section,
-address,
-div,
-h1,
-h2,
-h3,
-p,
-ul,
-li,
-dl,
-dt,
-dd,
-i,
-b,
-a {
-  margin: 0;
-  padding: 0;
-  font-family: "Times New Roman", Times, serif;
-  line-height: 1.2;
-}
+@layer reset, base, components, theme, overrides;
 
-address {
-  font-style: normal;
-}
+@layer components {
+  html,
+  body,
+  main,
+  header,
+  section,
+  address,
+  div,
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  li,
+  dl,
+  dt,
+  dd,
+  i,
+  b,
+  a {
+    margin: 0;
+    padding: 0;
+    font-family: "Times New Roman", Times, serif;
+    line-height: 1.2;
+  }
 
-body {
-  display: flow-root; /* Contain .resume vertical margin so min-height: 100dvh doesn't overflow */
-  box-sizing: border-box;
-  background: #eef2f5;
-}
+  address {
+    font-style: normal;
+  }
 
-.resume {
-  box-sizing: border-box;
-  background: #ffffff;
-  width: 8.5in;
-  height: 11in;
-  padding: 0.5in;
-  overflow: hidden;
-  margin: 40px auto;
-  outline: 1px solid #cccccc;
-  box-shadow: 2px 2px 4px #aaaaaa;
-}
-
-h1 {
-  font-size: 14pt;
-}
-
-h2,
-h3,
-p,
-li,
-dt,
-dd,
-i,
-b,
-span,
-a,
-time {
-  font-size: 11pt;
-}
-
-a,
-a:visited {
-  text-decoration: none;
-  color: #2a5db0;
-}
-
-hr {
-  margin-bottom: 0.4em;
-}
-
-#maiden {
-  font-size: inherit;
-}
-
-.center {
-  text-align: center;
-}
-
-.element,
-.description,
-.work,
-.skills,
-.work > .detail > .points {
-  margin-left: 0.25in; /* Base indent spacing. */
-}
-
-.skills {
-  display: grid;
-  grid-template-columns: minmax(1in, auto) 1fr;
-  column-gap: 0.1in;
-}
-
-.skills dt {
-  font-weight: bold;
-}
-
-.work,
-.detail {
-  margin-bottom: 0.1in; /* Spacing between each detail block. */
-}
-
-/* Trailing right-aligned date: stays on the last line of the title when room
-   permits, otherwise wraps right-aligned onto its own line with no extra gap.
-   flow-root keeps the floated date from colliding with bullets below. */
-.role-head,
-.edu-head {
-  display: flow-root;
-  font-size: 11pt;
-}
-
-.role-head h3,
-.edu-head h3 {
-  display: inline;
-}
-
-.role-head .title {
-  font-style: italic;
-}
-
-.dates {
-  float: right;
-  margin-left: 0.5em;
-  white-space: nowrap;
-  font-weight: normal;
-}
-
-.detail > .points,
-.element > .description {
-  clear: both;
-}
-
-.detail > .points {
-  list-style: disc;
-  padding-left: 0.12in;
-}
-
-.detail > .points > li::marker {
-  opacity: 0.8; /* Reduce the visual weight of the bullet point. */
-}
-
-.work:has(> .detail:only-of-type) .role-head h3::after {
-  content: " - ";
-  content: " - " / "";
-  font-weight: normal;
-}
-
-.work:not(:has(> .detail:only-of-type)) > .detail,
-.work:not(:has(> .detail:only-of-type)) > .detail > .points {
-  margin-left: 0.125in; /* Indent detail and its points each only a half-step. */
-}
-
-#print-button {
-  position: fixed;
-  margin: 20px;
-  right: 0;
-  top: 0;
-  padding: 0 9px;
-  border: 0;
-  gap: 5px;
-  letter-spacing: 0.5px;
-  background-color: #4285f4;
-  cursor: pointer;
-  border-radius: 2px;
-  color: #ffffff;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 13px;
-  height: 30px;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-}
-
-#print-button:hover {
-  box-shadow:
-    0px 2px 2px 0px rgba(0, 0, 0, 0.14),
-    0px 3px 1px -2px rgba(0, 0, 0, 0.12),
-    0px 1px 5px 0px rgba(0, 0, 0, 0.2);
-}
-
-#print-button:focus-visible {
-  outline: 2px solid #141414;
-  outline-offset: 2px;
-}
-
-#print-button img,
-#print-button svg {
-  height: 1em;
-  width: 1em;
-}
-
-@media screen and (max-width: 8.5in) {
   body {
-    background: #ffffff;
-    padding: 10px;
+    display: flow-root; /* Contain .resume vertical margin so min-height: 100dvh doesn't overflow */
+    box-sizing: border-box;
+    background: #eef2f5;
   }
 
   .resume {
-    padding: 0;
-    margin: 0;
-    border: none;
-    box-shadow: none;
-    width: 100%;
-    height: auto;
-    outline: none;
+    box-sizing: border-box;
+    background: #ffffff;
+    width: 8.5in;
+    height: 11in;
+    padding: 0.5in;
+    overflow: hidden;
+    margin: 40px auto;
+    outline: 1px solid #cccccc;
+    box-shadow: 2px 2px 4px #aaaaaa;
   }
 
-  .description > p,
-  .skills dd {
-    text-indent: -0.1in; /* Dedent the first line to offset bullet point. */
-    padding-left: 0.1in; /* Indent the whole block to realign. */
+  h1 {
+    font-size: 14pt;
   }
 
-  .description > p::before,
-  .skills dd::before {
-    content: "\2022  "; /* Add bullet points to remaining descriptions since lines wrap */
-    content: "\2022  " / "";
+  h2,
+  h3,
+  p,
+  li,
+  dt,
+  dd,
+  i,
+  b,
+  span,
+  a,
+  time {
+    font-size: 11pt;
+  }
+
+  a,
+  a:visited {
+    text-decoration: none;
+    color: #2a5db0;
+  }
+
+  hr {
+    margin-bottom: 0.4em;
+  }
+
+  #maiden {
+    font-size: inherit;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .element,
+  .description,
+  .work,
+  .skills,
+  .work > .detail > .points {
+    margin-left: 0.25in; /* Base indent spacing. */
   }
 
   .skills {
-    grid-template-columns: 1fr; /* Flow points under titles on mobile. */
+    display: grid;
+    grid-template-columns: minmax(1in, auto) 1fr;
+    column-gap: 0.1in;
   }
 
-  .skills dd {
-    margin-left: 0.25in; /* Indent wrapped descriptions under skill labels. */
+  .skills dt {
+    font-weight: bold;
+  }
+
+  .work,
+  .detail {
+    margin-bottom: 0.1in; /* Spacing between each detail block. */
+  }
+
+  /* Trailing right-aligned date: stays on the last line of the title when room
+     permits, otherwise wraps right-aligned onto its own line with no extra gap.
+     flow-root keeps the floated date from colliding with bullets below. */
+  .role-head,
+  .edu-head {
+    display: flow-root;
+    font-size: 11pt;
+  }
+
+  .role-head h3,
+  .edu-head h3 {
+    display: inline;
+  }
+
+  .role-head .title {
+    font-style: italic;
+  }
+
+  .dates {
+    float: right;
+    margin-left: 0.5em;
+    white-space: nowrap;
+    font-weight: normal;
+  }
+
+  .detail > .points,
+  .element > .description {
+    clear: both;
+  }
+
+  .detail > .points {
+    list-style: disc;
+    padding-left: 0.12in;
+  }
+
+  .detail > .points > li::marker {
+    opacity: 0.8; /* Reduce the visual weight of the bullet point. */
+  }
+
+  .work:has(> .detail:only-of-type) .role-head h3::after {
+    content: " - ";
+    content: " - " / "";
+    font-weight: normal;
+  }
+
+  .work:not(:has(> .detail:only-of-type)) > .detail,
+  .work:not(:has(> .detail:only-of-type)) > .detail > .points {
+    margin-left: 0.125in; /* Indent detail and its points each only a half-step. */
   }
 
   #print-button {
-    display: none;
-  }
-}
-
-@media print {
-  @page {
-    size: letter;
-    margin: 0;
-  }
-
-  html,
-  body {
-    width: 8.5in;
-    height: 11in;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .resume {
-    margin: 0;
-    box-shadow: none;
-    outline: none;
+    position: fixed;
+    margin: 20px;
+    right: 0;
+    top: 0;
+    padding: 0 9px;
+    border: 0;
+    gap: 5px;
+    letter-spacing: 0.5px;
+    background-color: #4285f4;
+    cursor: pointer;
+    border-radius: 2px;
+    color: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    height: 30px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
   }
 
-  #print-button,
-  #maiden {
-    display: none;
+  #print-button:hover {
+    box-shadow:
+      0px 2px 2px 0px rgba(0, 0, 0, 0.14),
+      0px 3px 1px -2px rgba(0, 0, 0, 0.12),
+      0px 1px 5px 0px rgba(0, 0, 0, 0.2);
+  }
+
+  #print-button:focus-visible {
+    outline: 2px solid #141414;
+    outline-offset: 2px;
+  }
+
+  #print-button img,
+  #print-button svg {
+    height: 1em;
+    width: 1em;
+  }
+
+  @media screen and (max-width: 8.5in) {
+    body {
+      background: #ffffff;
+      padding: 10px;
+    }
+
+    .resume {
+      padding: 0;
+      margin: 0;
+      border: none;
+      box-shadow: none;
+      width: 100%;
+      height: auto;
+      outline: none;
+    }
+
+    .description > p,
+    .skills dd {
+      text-indent: -0.1in; /* Dedent the first line to offset bullet point. */
+      padding-left: 0.1in; /* Indent the whole block to realign. */
+    }
+
+    .description > p::before,
+    .skills dd::before {
+      content: "\2022  "; /* Add bullet points to remaining descriptions since lines wrap */
+      content: "\2022  " / "";
+    }
+
+    .skills {
+      grid-template-columns: 1fr; /* Flow points under titles on mobile. */
+    }
+
+    .skills dd {
+      margin-left: 0.25in; /* Indent wrapped descriptions under skill labels. */
+    }
+
+    #print-button {
+      display: none;
+    }
+  }
+
+  @media print {
+    @page {
+      size: letter;
+      margin: 0;
+    }
+
+    html,
+    body {
+      width: 8.5in;
+      height: 11in;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .resume {
+      margin: 0;
+      box-shadow: none;
+      outline: none;
+    }
+
+    #print-button,
+    #maiden {
+      display: none;
+    }
   }
 }

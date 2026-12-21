@@ -341,7 +341,7 @@ export function persistTheme(theme, osDark = matchMedia("(prefers-color-scheme: 
   try {
     sessionStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ v: 2, t: Date.now(), d: osDark, k: String(theme.isDark), tc: theme.themeColor, vars: theme.vars })
+      JSON.stringify({ v: 2, t: Date.now(), offset: new Date().getTimezoneOffset(), d: osDark, k: String(theme.isDark), tc: theme.themeColor, vars: theme.vars })
     );
   } catch (_) {}
 }

@@ -1,59 +1,61 @@
-.projects {
-  view-transition-name: projects;
-}
-
-.content p {
-  padding-top: 1em;
-}
-
-.project {
-  padding-top: 1em;
-
-  .name-and-title * {
-    font-size: 1em;
-    display: inline;
+@layer components {
+  .projects {
+    view-transition-name: projects;
   }
 
-  .short-desc {
-    display: block;
-    font-size: 0.8em;
-    font-style: italic;
-    padding-top: 0;
+  .content p {
+    padding-top: 1em;
   }
 
-  figure {
-    margin: 0;
-  }
-
-  details {
+  .project {
     padding-top: 1em;
 
-    &::details-content {
-      block-size: 0;
-      overflow: clip;
-      transition:
-        block-size 280ms ease,
-        content-visibility 280ms allow-discrete;
+    .name-and-title * {
+      font-size: 1em;
+      display: inline;
     }
 
-    &[open]::details-content {
-      block-size: auto;
+    .short-desc {
+      display: block;
+      font-size: 0.8em;
+      font-style: italic;
+      padding-top: 0;
+    }
+
+    figure {
+      margin: 0;
+    }
+
+    details {
+      padding-top: 1em;
+
+      &::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size 280ms ease,
+          content-visibility 280ms allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+      }
+    }
+
+    summary {
+      cursor: pointer;
     }
   }
 
-  summary {
-    cursor: pointer;
+  .dingbat {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border: none;
   }
-}
 
-.dingbat {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  border: none;
-}
-
-.credit {
-  font-size: 0.7em;
-  font-style: italic;
-  text-align: center;
+  .credit {
+    font-size: 0.7em;
+    font-style: italic;
+    text-align: center;
+  }
 }

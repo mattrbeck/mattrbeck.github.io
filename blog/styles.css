@@ -1,65 +1,67 @@
-.blog {
-  view-transition-name: blog;
-}
+@layer components {
+  .blog {
+    view-transition-name: blog;
+  }
 
-/* JS-off fallback: pageswap/pagereveal in blog/index.html dynamically assign
-   view-transition-name for both forward and back navigation (and avoid
-   duplicate names if another card is hovered while returning). */
-@media (scripting: none) {
-  .post:hover,
-  .post:focus-within {
-    .title {
-      view-transition-name: title;
-    }
+  /* JS-off fallback: pageswap/pagereveal in blog/index.html dynamically assign
+     view-transition-name for both forward and back navigation (and avoid
+     duplicate names if another card is hovered while returning). */
+  @media (scripting: none) {
+    .post:hover,
+    .post:focus-within {
+      .title {
+        view-transition-name: title;
+      }
 
-    .date {
-      view-transition-name: date;
-    }
+      .date {
+        view-transition-name: date;
+      }
 
-    .first-paragraph {
-      view-transition-name: first-paragraph;
+      .first-paragraph {
+        view-transition-name: first-paragraph;
+      }
     }
   }
-}
 
-.main-content {
-  width: min(90%, 65ch);
-}
+  .main-content {
+    width: min(90%, 65ch);
+  }
 
-.content .post {
-  font-family: var(--font-serif);
-  margin-top: 1em;
-
-  &:not(:last-of-type)::after {
-    content: "";
-    height: 1px;
-    background-color: var(--primary);
-    display: block;
+  .content .post {
+    font-family: var(--font-serif);
     margin-top: 1em;
-  }
 
-  h2 {
-    font-family: var(--font-sans);
-    font-size: 1.25rem;
-    font-weight: 600;
-
-    a {
-      text-decoration-color: var(--borders);
+    &:not(:last-of-type)::after {
+      content: "";
+      height: 1px;
+      background-color: var(--primary);
+      display: block;
+      margin-top: 1em;
     }
 
-    &::before {
-      content: "+ ";
-      content: "+ " / "";
+    h2 {
+      font-family: var(--font-sans);
+      font-size: 1.25rem;
+      font-weight: 600;
+
+      a {
+        text-decoration-color: var(--borders);
+      }
+
+      &::before {
+        content: "+ ";
+        content: "+ " / "";
+      }
     }
-  }
 
-  p {
-    padding-top: 1em;
-    font-size: 1.125em;
+    p {
+      padding-top: 1em;
+      font-size: 1.125em;
 
-    &::after {
-      content: " [...]";
-      content: " [...]" / "";
+      &::after {
+        content: " [...]";
+        content: " [...]" / "";
+      }
     }
   }
 }

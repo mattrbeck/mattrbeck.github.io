@@ -1,118 +1,120 @@
-:root {
-  --blog-aside: light-dark(#e8e8f8, #1e1e2a);
-  --blog-quote: light-dark(#fff6e5, #2a2118);
-}
-
-.blog {
-  view-transition-name: blog;
-}
-
-.title {
-  view-transition-name: title;
-}
-
-.date {
-  view-transition-name: date;
-}
-
-.first-paragraph {
-  view-transition-name: first-paragraph;
-}
-
-.main-content {
-  width: min(90%, 65ch);
-}
-
-.content {
-  font-family: var(--font-serif);
-
-  :is(h1, h2, h3, h4, h5, h6) {
-    font-family: var(--font-sans);
-    line-height: 1.3;
+@layer components {
+  :root {
+    --blog-aside: light-dark(#e8e8f8, #1e1e2a);
+    --blog-quote: light-dark(#fff6e5, #2a2118);
   }
 
-  :is(p, h1, h2, aside, blockquote) {
-    padding-top: 1em;
+  .blog {
+    view-transition-name: blog;
   }
 
-  :is(p, li) {
-    font-size: 1.125rem;
+  .title {
+    view-transition-name: title;
   }
 
-  code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.86em;
-    padding: 0.08em 0.3em;
-    border-radius: 4px;
-    background: color-mix(in oklab, var(--primary) 8%, transparent);
+  .date {
+    view-transition-name: date;
   }
 
-  h1 {
-    font-size: 1.5em;
+  .first-paragraph {
+    view-transition-name: first-paragraph;
   }
 
-  h2 {
-    font-size: 1.2em;
+  .main-content {
+    width: min(90%, 65ch);
   }
 
-  .banner {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding-top: 1em;
+  .content {
+    font-family: var(--font-serif);
 
-    img {
-      width: min(100%, 400px);
-      height: auto;
-      border-radius: 1em;
+    :is(h1, h2, h3, h4, h5, h6) {
+      font-family: var(--font-sans);
+      line-height: 1.3;
     }
 
-    figcaption {
-      font-style: italic;
-      font-size: 1rem;
-    }
-  }
-
-  aside,
-  blockquote {
-    padding: 1em;
-    border-radius: 1em;
-    margin-top: 1em;
-    margin-inline: 0.5em;
-
-    > p:first-child {
-      padding-top: 0;
-      display: inline;
+    :is(p, h1, h2, aside, blockquote) {
+      padding-top: 1em;
     }
 
-    &::before {
+    :is(p, li) {
       font-size: 1.125rem;
     }
-  }
 
-  blockquote {
-    background-color: var(--blog-quote);
-
-    &::before {
-      content: "\201C";
-      content: "\201C" / "";
-      float: left;
-      font-size: 2.5rem;
-      line-height: 0.5;
-      margin-right: 0.5rem;
-      margin-bottom: -1.4rem;
-      margin-top: 0.5rem;
-      font-weight: 300;
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 0.08em 0.3em;
+      border-radius: 4px;
+      background: color-mix(in oklab, var(--primary) 8%, transparent);
     }
-  }
 
-  aside {
-    background-color: var(--blog-aside);
+    h1 {
+      font-size: 1.5em;
+    }
 
-    &::before {
-      content: "Aside";
-      text-decoration: underline;
+    h2 {
+      font-size: 1.2em;
+    }
+
+    .banner {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-top: 1em;
+
+      img {
+        width: min(100%, 400px);
+        height: auto;
+        border-radius: 1em;
+      }
+
+      figcaption {
+        font-style: italic;
+        font-size: 1rem;
+      }
+    }
+
+    aside,
+    blockquote {
+      padding: 1em;
+      border-radius: 1em;
+      margin-top: 1em;
+      margin-inline: 0.5em;
+
+      > p:first-child {
+        padding-top: 0;
+        display: inline;
+      }
+
+      &::before {
+        font-size: 1.125rem;
+      }
+    }
+
+    blockquote {
+      background-color: var(--blog-quote);
+
+      &::before {
+        content: "\201C";
+        content: "\201C" / "";
+        float: left;
+        font-size: 2.5rem;
+        line-height: 0.5;
+        margin-right: 0.5rem;
+        margin-bottom: -1.4rem;
+        margin-top: 0.5rem;
+        font-weight: 300;
+      }
+    }
+
+    aside {
+      background-color: var(--blog-aside);
+
+      &::before {
+        content: "Aside";
+        text-decoration: underline;
+      }
     }
   }
 }

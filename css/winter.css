@@ -1,359 +1,79 @@
-/* Temporary winter/Christmas theme ("Snowy Ridges" + Santa hat).
-   Homepage gets snowdrifts + pines along the Strava ridgelines and a Santa hat;
-   subpages without .ride-backdrop get the matching sky, softer snow behind
-   content, and a gentle snow pile along the bottom edge.
-   To remove after the season: delete css/winter.css and js/winter.js, and
-   remove the two winter lines from index.html, about/index.html,
-   projects/index.html, blog/index.html, blog/squarespace-threat/index.html,
-   and resume/index.html. The baseline Coastal Gold theme will then activate
-   automatically. */
+@layer theme {
+  /* Temporary winter/Christmas theme ("Snowy Ridges" + Santa hat).
+     Homepage gets snowdrifts + pines along the Strava ridgelines and a Santa hat;
+     subpages without .ride-backdrop get the matching sky, softer snow behind
+     content, and a gentle snow pile along the bottom edge.
+     Switch with node scripts/theme.mjs coastal or winter. */
 
-:root {
-  color-scheme: light dark;
-  --background: #edf2f8;
-  --primary: #16202e;
-  --borders: #8c9eb4;
-  --blog-aside: #dce5f1;
-  --blog-quote: #fff6e5;
-  --winter-sky-top: #dce6f3;
-  --winter-sky-mid: #edf2f8;
-  --winter-fill-0: #e5edf6;
-  --winter-fill-1: #dbe5f1;
-  --winter-fill-2: #d0ddec;
-  --winter-fill-3: #c5d5e6;
-  --winter-fill-4: #b9cbe0;
-  --winter-ridge-stroke: #3c5472;
-  --winter-accent: #274a6e;
-  --winter-pile-front: #ffffff;
-  --winter-cap: rgba(255, 255, 255, 0.96);
-  --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%23c8d8ea'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%23ffffff'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%239cb4cf' stroke-opacity='0.48' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-}
-
-@media (prefers-color-scheme: dark) {
-  :root,
-  html:not([data-dark="false"]) {
-    --background: #0c141e;
-    --primary: #edf3fa;
-    --borders: #4f647c;
-    --blog-aside: #14202f;
-    --blog-quote: #2a2118;
-    --winter-sky-top: #070d15;
-    --winter-sky-mid: #0e1825;
-    --winter-fill-0: #111d2c;
-    --winter-fill-1: #152334;
-    --winter-fill-2: #192a3e;
-    --winter-fill-3: #1e3148;
-    --winter-fill-4: #223852;
-    --winter-ridge-stroke: #b9d2ee;
-    --winter-accent: #8cbce8;
-    --winter-pile-front: #2c4866;
-    --winter-cap: rgba(238, 246, 255, 0.9);
-    --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%231e344c'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23b9d2ee' stroke-opacity='0.38' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%232c4866'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%23e8f3ff' stroke-opacity='0.88' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  }
-}
-
-body {
-  background-color: var(--winter-sky-top);
-  background-image: linear-gradient(
-    to bottom,
-    var(--winter-sky-top) 0%,
-    var(--winter-sky-mid) 66%
-  );
-  background-attachment: fixed;
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-}
-
-.personal-info {
-  position: relative;
-}
-
-.main-content {
-  position: relative;
-  z-index: 3;
-}
-
-/* Subpages (no Strava ridgeline backdrop): keep snow softer & behind reading
-   content/iframes, blend the sticky header seamlessly into the sky gradient,
-   and leave breathing room above the bottom snow pile. */
-/* Keep baseline coastal-theme.css dormant even when JS is disabled */
-html::after,
-body:has(.ride-backdrop)::before {
-  display: none;
-}
-
-.ride-mist-band,
-.ride-mist-bottom {
-  opacity: 0;
-}
-
-.profile-pic {
-  box-shadow: none;
-}
-
-body:not(:has(.ride-backdrop:not([hidden]))) {
-  background-color: var(--winter-sky-top);
-  background-image: linear-gradient(
-    to bottom,
-    var(--winter-sky-top) 0%,
-    var(--winter-sky-mid) 66%
-  );
-}
-
-body:not(:has(.ride-backdrop:not([hidden]))) .main-content {
-  padding-bottom: calc(3.25em + env(safe-area-inset-bottom, 0px));
-}
-
-body:not(:has(.ride-backdrop:not([hidden]))) .main-content > .header {
-  background-color: var(--winter-sky-top);
-  background-image: linear-gradient(
-    to bottom,
-    var(--winter-sky-top) 0%,
-    var(--winter-sky-mid) 66vh
-  );
-  background-attachment: fixed;
-  background-size: 100% 100vh;
-}
-
-/* Size subpage canvases to the large viewport height (100lvh) pinned to the
-   top so mobile browsers' collapsing URL bar doesn't reallocate/jump them. */
-body:not(:has(.ride-backdrop)) .winter-canvas {
-  inset: 0 0 auto 0;
-  height: 100vh;
-  height: 100lvh;
-}
-
-body:not(:has(.ride-backdrop)) .winter-canvas--snow {
-  z-index: 1;
-  opacity: 0.78;
-}
-
-/* Pure-CSS bottom snowdrift pinned by the browser compositor so it glides
-   smoothly with iOS Safari's URL bar. Split into a solid-background-color
-   skirt docked to bottom: 0 (so Safari's bottom-bar sampler and safe area
-   continue --winter-pile-front all the way to the screen edge, with a downward
-   shadow covering fast toolbar transitions) and the 48px SVG wave anchored
-   right above the safe area so the crest line stays put. */
-body:not(:has(.ride-backdrop:not([hidden])))::before {
-  content: "";
-  position: fixed;
-  inset: auto 0 0 0;
-  height: calc(10px + env(safe-area-inset-bottom, 0px));
-  background: var(--winter-pile-front);
-  box-shadow: 0 60px 0 60px var(--winter-pile-front);
-  opacity: 1;
-  pointer-events: none;
-  z-index: 2;
-}
-
-body:not(:has(.ride-backdrop:not([hidden])))::after {
-  content: "";
-  position: fixed;
-  inset: auto 0 env(safe-area-inset-bottom, 0px) 0;
-  height: 48px;
-  background: var(--winter-pile-image) no-repeat 0 0 / 100% 48px;
-  box-shadow: none;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.ride-backdrop {
-  color: var(--winter-ridge-stroke);
-  bottom: env(safe-area-inset-bottom, 0px);
-  z-index: 2;
-}
-
-/* Match the closest mountain fill down through iOS Safari's safe area and
-   bottom URL bar without shifting the ridgelines or .ride-peak anchors.
-   Sits behind .ride-backdrop's opaque SVG fills while giving Safari an
-   explicit solid background-color at bottom: 0. */
-body:has(.ride-backdrop)::after {
-  content: "";
-  position: fixed;
-  inset: auto 0 0 0;
-  height: calc(12px + env(safe-area-inset-bottom, 0px));
-  background-color: var(--winter-fill-4);
-  box-shadow: 0 60px 0 60px var(--winter-fill-4);
-  pointer-events: none;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.ride-backdrop)::after {
-    animation: ride-fade 900ms 1920ms ease-out backwards;
-  }
-}
-
-.ride-backdrop svg {
-  mask-image: linear-gradient(to top, black 82%, transparent);
-  -webkit-mask-image: linear-gradient(to top, black 82%, transparent);
-}
-
-.ride-backdrop svg a:nth-of-type(1) .ride-fill { --ride-fill: var(--winter-fill-0); fill: var(--ride-fill); }
-.ride-backdrop svg a:nth-of-type(2) .ride-fill { --ride-fill: var(--winter-fill-1); fill: var(--ride-fill); }
-.ride-backdrop svg a:nth-of-type(3) .ride-fill { --ride-fill: var(--winter-fill-2); fill: var(--ride-fill); }
-.ride-backdrop svg a:nth-of-type(4) .ride-fill { --ride-fill: var(--winter-fill-3); fill: var(--ride-fill); }
-.ride-backdrop svg a:nth-of-type(5) .ride-fill { --ride-fill: var(--winter-fill-4); fill: var(--ride-fill); }
-
-.ride-backdrop a:hover .ride-fill,
-.ride-backdrop a:focus-visible .ride-fill,
-.ride-backdrop a.active .ride-fill {
-  filter: none;
-}
-
-.ride-backdrop .ride-line {
-  stroke: currentColor;
-  stroke-width: 1.25;
-}
-
-.ride-backdrop svg a:nth-of-type(1) .ride-line { opacity: 0.1 !important; }
-.ride-backdrop svg a:nth-of-type(2) .ride-line { opacity: 0.17 !important; }
-.ride-backdrop svg a:nth-of-type(3) .ride-line { opacity: 0.25 !important; }
-.ride-backdrop svg a:nth-of-type(4) .ride-line { opacity: 0.33 !important; }
-.ride-backdrop svg a:nth-of-type(5) .ride-line { opacity: 0.4 !important; }
-
-.ride-backdrop a:hover .ride-line,
-.ride-backdrop a:focus-visible .ride-line,
-.ride-backdrop a.active .ride-line {
-  stroke: var(--primary);
-  stroke-width: 1.8;
-  opacity: 0.95 !important;
-}
-
-.ride-chip {
-  background: color-mix(in oklab, var(--background) 92%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.links a {
-  background-image: linear-gradient(
-    to left,
-    transparent 50%,
-    var(--winter-accent) 50%
-  );
-  text-decoration-color: color-mix(in oklab, var(--primary) 50%, var(--winter-accent));
-}
-
-.links a:is(:hover, :focus-visible) {
-  color: var(--background);
-}
-
-.socials a {
-  position: relative;
-  background: color-mix(in oklab, var(--background) 68%, transparent);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-/* Pure-CSS snow caps anchored to each pill so they stay locked to the links
-   during iOS Safari rubber-band bounce, URL-bar shifts, and font reflow. */
-.socials a::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% - 0.5px);
-  left: min(10px, 14%);
-  right: min(10px, 14%);
-  height: 5px;
-  pointer-events: none;
-  background-color: var(--winter-cap);
-  --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C10 10 18 3.2 34 2.6 C50 2 58 5.2 72 4 C84 3 92 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
-  -webkit-mask: var(--winter-cap-shape) no-repeat 0 0 / 100% 100%;
-  mask: var(--winter-cap-shape) no-repeat 0 0 / 100% 100%;
-}
-
-.socials a:nth-child(3n + 2)::before {
-  --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C12 10 22 4.6 38 4.2 C54 3.8 64 1.8 78 3 C88 3.8 94 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
-}
-
-.socials a:nth-child(3n)::before {
-  --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C8 10 16 2.8 30 3.2 C42 3.6 50 6.2 62 5 C74 3.8 82 2.2 90 5 C94 6.6 97 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
-}
-
-.socials a:nth-child(n + 4)::before {
-  transform: scaleX(-1);
-}
-
-.socials a:is(:hover, :focus-visible) {
-  border-color: var(--winter-accent);
-  background: color-mix(in oklab, var(--background) 68%, transparent);
-}
-
-.winter-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  display: block;
-}
-
-.winter-canvas--sky {
-  z-index: 0;
-}
-
-.winter-canvas--snow {
-  z-index: 4;
-}
-
-/* Minimalist Santa hat perched on the 4em profile picture */
-.santa-hat {
-  position: absolute;
-  top: -1.36em;
-  left: -0.14em;
-  width: 3.1em;
-  height: 2.52em;
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  z-index: 2;
-  transform-origin: 42% 82%;
-  transform: rotate(-16deg);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.santa-hat svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .santa-hat:hover {
-    transform: rotate(-22deg) translateY(-1px) scale(1.04);
+  :root {
+    color-scheme: light dark;
+    --background: #edf2f8;
+    --primary: #16202e;
+    --borders: #8c9eb4;
+    --blog-aside: #dce5f1;
+    --blog-quote: #fff6e5;
+    --winter-sky-top: #dce6f3;
+    --winter-sky-mid: #edf2f8;
+    --winter-fill-0: #e5edf6;
+    --winter-fill-1: #dbe5f1;
+    --winter-fill-2: #d0ddec;
+    --winter-fill-3: #c5d5e6;
+    --winter-fill-4: #b9cbe0;
+    --winter-ridge-stroke: #3c5472;
+    --winter-accent: #274a6e;
+    --winter-pile-front: #ffffff;
+    --winter-cap: rgba(255, 255, 255, 0.96);
+    --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%23c8d8ea'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%23ffffff'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%239cb4cf' stroke-opacity='0.48' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   }
 
-  .santa-hat.is-booped {
-    animation: santa-hat-boop 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  @media (prefers-color-scheme: dark) {
+    :root,
+    html:not([data-dark="false"]) {
+      --background: #0c141e;
+      --primary: #edf3fa;
+      --borders: #4f647c;
+      --blog-aside: #14202f;
+      --blog-quote: #2a2118;
+      --winter-sky-top: #070d15;
+      --winter-sky-mid: #0e1825;
+      --winter-fill-0: #111d2c;
+      --winter-fill-1: #152334;
+      --winter-fill-2: #192a3e;
+      --winter-fill-3: #1e3148;
+      --winter-fill-4: #223852;
+      --winter-ridge-stroke: #b9d2ee;
+      --winter-accent: #8cbce8;
+      --winter-pile-front: #2c4866;
+      --winter-cap: rgba(238, 246, 255, 0.9);
+      --winter-pile-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7 L1200 48 L0 48 Z' fill='%231e344c'/%3E%3Cpath d='M0 7 C120 20 240 24 380 28 C520 32 640 25 790 30 C940 35 1080 22 1200 7' fill='none' stroke='%23b9d2ee' stroke-opacity='0.38' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18 L1200 48 L0 48 Z' fill='%232c4866'/%3E%3Cpath d='M0 19 C130 30 260 36 420 34 C580 32 700 39 860 35 C1010 31 1110 27 1200 18' fill='none' stroke='%23e8f3ff' stroke-opacity='0.88' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    }
   }
-}
 
-.santa-hat:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
+  body {
+    background-color: var(--winter-sky-top);
+    background-image: linear-gradient(
+      to bottom,
+      var(--winter-sky-top) 0%,
+      var(--winter-sky-mid) 66%
+    );
+    background-attachment: fixed;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
 
-@keyframes santa-hat-boop {
-  0% { transform: rotate(-16deg) scale(1); }
-  25% { transform: rotate(-28deg) translateY(-4px) scale(1.09, 0.94); }
-  55% { transform: rotate(-9deg) translateY(0) scale(0.97, 1.04); }
-  80% { transform: rotate(-19deg) scale(1.02); }
-  100% { transform: rotate(-16deg) scale(1); }
-}
+  .personal-info {
+    position: relative;
+  }
 
-/* Resume page: crisp white US-Letter sheet on the winter sky desk (desktop)
-   and edge-to-edge themed paper on mobile (<= 8.5in). Specificity matches
-   resume-theme.css so winter still wins if JS is disabled. */
-@media screen {
-  html:not([data-palette="original"]) body:has(.resume) {
-    display: flow-root;
-    box-sizing: border-box;
-    min-height: 100dvh;
+  .main-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  /* Subpages (no Strava ridgeline backdrop): keep snow softer & behind reading
+     content/iframes, blend the sticky header seamlessly into the sky gradient,
+     and leave breathing room above the bottom snow pile. */
+  body:not(:has(.ride-backdrop:not([hidden]))) {
     background-color: var(--winter-sky-top);
     background-image: linear-gradient(
       to bottom,
@@ -362,144 +82,407 @@ body:has(.ride-backdrop)::after {
     );
   }
 
-  html:not([data-palette="original"]) .resume {
+  body:not(:has(.ride-backdrop:not([hidden]))) .main-content {
+    padding-bottom: calc(3.25em + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:not(:has(.ride-backdrop:not([hidden]))) .main-content > .header {
+    background-color: var(--winter-sky-top);
+    background-image: linear-gradient(
+      to bottom,
+      var(--winter-sky-top) 0%,
+      var(--winter-sky-mid) 66vh
+    );
+    background-attachment: fixed;
+    background-size: 100% 100vh;
+  }
+
+  /* Size subpage canvases to the large viewport height (100lvh) pinned to the
+     top so mobile browsers' collapsing URL bar doesn't reallocate/jump them. */
+  body:not(:has(.ride-backdrop)) .winter-canvas {
+    inset: 0 0 auto 0;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  body:not(:has(.ride-backdrop)) .winter-canvas--snow {
+    z-index: 1;
+    opacity: 0.78;
+  }
+
+  /* Pure-CSS bottom snowdrift pinned by the browser compositor so it glides
+     smoothly with iOS Safari's URL bar. Split into a solid-background-color
+     skirt docked to bottom: 0 (so Safari's bottom-bar sampler and safe area
+     continue --winter-pile-front all the way to the screen edge, with a downward
+     shadow covering fast toolbar transitions) and the 48px SVG wave anchored
+     right above the safe area so the crest line stays put. */
+  body:not(:has(.ride-backdrop:not([hidden])))::before {
+    content: "";
+    position: fixed;
+    inset: auto 0 0 0;
+    height: calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--winter-pile-front);
+    box-shadow: 0 60px 0 60px var(--winter-pile-front);
+    opacity: 1;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  body:not(:has(.ride-backdrop:not([hidden])))::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 env(safe-area-inset-bottom, 0px) 0;
+    height: 48px;
+    background: var(--winter-pile-image) no-repeat 0 0 / 100% 48px;
+    box-shadow: none;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .ride-backdrop {
+    color: var(--winter-ridge-stroke);
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 2;
+  }
+
+  /* Match the closest mountain fill down through iOS Safari's safe area and
+     bottom URL bar without shifting the ridgelines or .ride-peak anchors.
+     Sits behind .ride-backdrop's opaque SVG fills while giving Safari an
+     explicit solid background-color at bottom: 0. */
+  body:has(.ride-backdrop)::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0 0;
+    height: calc(12px + env(safe-area-inset-bottom, 0px));
+    background-color: var(--winter-fill-4);
+    box-shadow: 0 60px 0 60px var(--winter-fill-4);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body:has(.ride-backdrop)::after {
+      animation: ride-fade 900ms 1920ms ease-out backwards;
+    }
+  }
+
+  .ride-backdrop svg {
+    mask-image: linear-gradient(to top, black 82%, transparent);
+    -webkit-mask-image: linear-gradient(to top, black 82%, transparent);
+  }
+
+  .ride-backdrop svg a:nth-of-type(1) .ride-fill { --ride-fill: var(--winter-fill-0); fill: var(--ride-fill); }
+  .ride-backdrop svg a:nth-of-type(2) .ride-fill { --ride-fill: var(--winter-fill-1); fill: var(--ride-fill); }
+  .ride-backdrop svg a:nth-of-type(3) .ride-fill { --ride-fill: var(--winter-fill-2); fill: var(--ride-fill); }
+  .ride-backdrop svg a:nth-of-type(4) .ride-fill { --ride-fill: var(--winter-fill-3); fill: var(--ride-fill); }
+  .ride-backdrop svg a:nth-of-type(5) .ride-fill { --ride-fill: var(--winter-fill-4); fill: var(--ride-fill); }
+
+  .ride-backdrop a:hover .ride-fill,
+  .ride-backdrop a:focus-visible .ride-fill,
+  .ride-backdrop a.active .ride-fill {
+    filter: none;
+  }
+
+  .ride-backdrop .ride-line {
+    stroke: currentColor;
+    stroke-width: 1.25;
+  }
+
+  .ride-backdrop svg a:nth-of-type(1) .ride-line { opacity: 0.1 !important; }
+  .ride-backdrop svg a:nth-of-type(2) .ride-line { opacity: 0.17 !important; }
+  .ride-backdrop svg a:nth-of-type(3) .ride-line { opacity: 0.25 !important; }
+  .ride-backdrop svg a:nth-of-type(4) .ride-line { opacity: 0.33 !important; }
+  .ride-backdrop svg a:nth-of-type(5) .ride-line { opacity: 0.4 !important; }
+
+  .ride-backdrop a:hover .ride-line,
+  .ride-backdrop a:focus-visible .ride-line,
+  .ride-backdrop a.active .ride-line {
+    stroke: var(--primary);
+    stroke-width: 1.8;
+    opacity: 0.95 !important;
+  }
+
+  .ride-chip {
+    background: color-mix(in oklab, var(--background) 92%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .links a {
+    background-image: linear-gradient(
+      to left,
+      transparent 50%,
+      var(--winter-accent) 50%
+    );
+    text-decoration-color: color-mix(in oklab, var(--primary) 50%, var(--winter-accent));
+  }
+
+  .links a:is(:hover, :focus-visible) {
+    color: var(--background);
+  }
+
+  .socials a {
     position: relative;
-    z-index: 3;
-    background: #ffffff;
-    color: #141414;
-    outline: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
-    box-shadow: 0 10px 30px rgba(20, 20, 24, 0.09), 0 1px 3px rgba(20, 20, 24, 0.06);
+    background: color-mix(in oklab, var(--background) 68%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: border-color 180ms ease, background-color 180ms ease;
   }
 
-  html:not([data-palette="original"]) #print-button {
+  /* Pure-CSS snow caps anchored to each pill so they stay locked to the links
+     during iOS Safari rubber-band bounce, URL-bar shifts, and font reflow. */
+  .socials a::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% - 0.5px);
+    left: min(10px, 14%);
+    right: min(10px, 14%);
+    height: 5px;
+    pointer-events: none;
+    background-color: var(--winter-cap);
+    --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C10 10 18 3.2 34 2.6 C50 2 58 5.2 72 4 C84 3 92 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
+    -webkit-mask: var(--winter-cap-shape) no-repeat 0 0 / 100% 100%;
+    mask: var(--winter-cap-shape) no-repeat 0 0 / 100% 100%;
+  }
+
+  .socials a:nth-child(3n + 2)::before {
+    --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C12 10 22 4.6 38 4.2 C54 3.8 64 1.8 78 3 C88 3.8 94 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
+  }
+
+  .socials a:nth-child(3n)::before {
+    --winter-cap-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C8 10 16 2.8 30 3.2 C42 3.6 50 6.2 62 5 C74 3.8 82 2.2 90 5 C94 6.6 97 10 100 10 Z' fill='%23fff'/%3E%3C/svg%3E");
+  }
+
+  .socials a:nth-child(n + 4)::before {
+    transform: scaleX(-1);
+  }
+
+  .socials a:is(:hover, :focus-visible) {
+    border-color: var(--winter-accent);
+    background: color-mix(in oklab, var(--background) 68%, transparent);
+  }
+
+  .winter-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: block;
+  }
+
+  .winter-canvas--sky {
+    z-index: 0;
+  }
+
+  .winter-canvas--snow {
     z-index: 4;
-    top: env(safe-area-inset-top, 0px);
-    right: env(safe-area-inset-right, 0px);
-    height: 34px;
-    padding: 0 13px;
-    gap: 5px;
-    border-radius: 999px;
-    background-color: #203c58;
-    color: #edf3fa;
-    border: 1px solid rgba(0, 0, 0, 0.14);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-    transition: background-color 180ms ease, box-shadow 180ms ease;
   }
 
-  html:not([data-palette="original"]) #print-button:hover {
-    background-color: #2c4f72;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  /* Minimalist Santa hat perched on the 4em profile picture */
+  .santa-hat {
+    position: absolute;
+    top: -1.36em;
+    left: -0.14em;
+    width: 3.1em;
+    height: 2.52em;
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    z-index: 2;
+    transform-origin: 42% 82%;
+    transform: rotate(-16deg);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+    transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  html:not([data-palette="original"]) #print-button:focus-visible {
+  .santa-hat svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .santa-hat:hover {
+      transform: rotate(-22deg) translateY(-1px) scale(1.04);
+    }
+
+    .santa-hat.is-booped {
+      animation: santa-hat-boop 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
+  .santa-hat:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
-  }
-}
-
-@media screen and (prefers-color-scheme: dark) {
-  html:not([data-palette="original"]) .resume {
-    outline-color: rgba(255, 255, 255, 0.14);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.36);
+    border-radius: 8px;
   }
 
-  html:not([data-palette="original"]) #print-button {
-    background-color: color-mix(in srgb, #1a2c40 88%, transparent);
-    border-color: var(--borders);
+  @keyframes santa-hat-boop {
+    0% { transform: rotate(-16deg) scale(1); }
+    25% { transform: rotate(-28deg) translateY(-4px) scale(1.09, 0.94); }
+    55% { transform: rotate(-9deg) translateY(0) scale(0.97, 1.04); }
+    80% { transform: rotate(-19deg) scale(1.02); }
+    100% { transform: rotate(-16deg) scale(1); }
   }
 
-  html:not([data-palette="original"]) #print-button:hover {
-    background-color: color-mix(in srgb, #263f5a 96%, transparent);
-  }
-}
+  /* Resume page: crisp white US-Letter sheet on the winter sky desk (desktop)
+     and edge-to-edge themed paper on mobile (<= 8.5in). Specificity matches
+     resume-theme.css so winter still wins if JS is disabled. */
+  @media screen {
+    html:not([data-palette="original"]) body:has(.resume) {
+      display: flow-root;
+      box-sizing: border-box;
+      min-height: 100dvh;
+      background-color: var(--winter-sky-top);
+      background-image: linear-gradient(
+        to bottom,
+        var(--winter-sky-top) 0%,
+        var(--winter-sky-mid) 66%
+      );
+    }
 
-@media screen and (max-width: 8.5in) {
-  html:not([data-palette="original"]) body:has(.resume) {
-    color: var(--primary);
-    padding:
-      calc(16px + env(safe-area-inset-top, 0px))
-      calc(14px + env(safe-area-inset-right, 0px))
-      calc(3.25em + env(safe-area-inset-bottom, 0px))
-      calc(14px + env(safe-area-inset-left, 0px));
-  }
+    html:not([data-palette="original"]) .resume {
+      position: relative;
+      z-index: 3;
+      background: #ffffff;
+      color: #141414;
+      outline: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+      box-shadow: 0 10px 30px rgba(20, 20, 24, 0.09), 0 1px 3px rgba(20, 20, 24, 0.06);
+    }
 
-  html:not([data-palette="original"]) .resume {
-    background: transparent;
-    color: var(--primary);
-    outline: none;
-    box-shadow: none;
-  }
+    html:not([data-palette="original"]) #print-button {
+      z-index: 4;
+      top: env(safe-area-inset-top, 0px);
+      right: env(safe-area-inset-right, 0px);
+      height: 34px;
+      padding: 0 13px;
+      gap: 5px;
+      border-radius: 999px;
+      background-color: #203c58;
+      color: #edf3fa;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      transition: background-color 180ms ease, box-shadow 180ms ease;
+    }
 
-  html:not([data-palette="original"]) .resume a,
-  html:not([data-palette="original"]) .resume a:visited {
-    color: var(--winter-accent);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--winter-accent) 46%, transparent);
-    text-underline-offset: 2px;
-  }
+    html:not([data-palette="original"]) #print-button:hover {
+      background-color: #2c4f72;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    }
 
-  html:not([data-palette="original"]) .resume a:is(:hover, :focus-visible) {
-    text-decoration-color: var(--winter-accent);
-  }
-
-  html:not([data-palette="original"]) .resume hr {
-    border: 0;
-    border-top: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
-    margin: 0.45em 0 0.55em;
-  }
-
-  html:not([data-palette="original"]) .resume .dates {
-    color: color-mix(in oklab, var(--primary) 74%, var(--winter-sky-mid));
-  }
-}
-
-@media print {
-  html,
-  body {
-    background: #ffffff !important;
-    background-image: none !important;
-    color: #000000 !important;
-    padding: 0 !important;
-    min-height: 0 !important;
+    html:not([data-palette="original"]) #print-button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
   }
 
-  .resume {
-    background: #ffffff !important;
-    color: #000000 !important;
-    outline: none !important;
-    box-shadow: none !important;
-    margin: 0 !important;
+  @media screen and (prefers-color-scheme: dark) {
+    html:not([data-palette="original"]) .resume {
+      outline-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.36);
+    }
+
+    html:not([data-palette="original"]) #print-button {
+      background-color: color-mix(in srgb, #1a2c40 88%, transparent);
+      border-color: var(--borders);
+    }
+
+    html:not([data-palette="original"]) #print-button:hover {
+      background-color: color-mix(in srgb, #263f5a 96%, transparent);
+    }
   }
 
-  .resume a,
-  .resume a:visited {
-    color: #2a5db0 !important;
-    text-decoration: none !important;
+  @media screen and (max-width: 8.5in) {
+    html:not([data-palette="original"]) body:has(.resume) {
+      color: var(--primary);
+      padding:
+        calc(16px + env(safe-area-inset-top, 0px))
+        calc(14px + env(safe-area-inset-right, 0px))
+        calc(3.25em + env(safe-area-inset-bottom, 0px))
+        calc(14px + env(safe-area-inset-left, 0px));
+    }
+
+    html:not([data-palette="original"]) .resume {
+      background: transparent;
+      color: var(--primary);
+      outline: none;
+      box-shadow: none;
+    }
+
+    html:not([data-palette="original"]) .resume a,
+    html:not([data-palette="original"]) .resume a:visited {
+      color: var(--winter-accent);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in oklab, var(--winter-accent) 46%, transparent);
+      text-underline-offset: 2px;
+    }
+
+    html:not([data-palette="original"]) .resume a:is(:hover, :focus-visible) {
+      text-decoration-color: var(--winter-accent);
+    }
+
+    html:not([data-palette="original"]) .resume hr {
+      border: 0;
+      border-top: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+      margin: 0.45em 0 0.55em;
+    }
+
+    html:not([data-palette="original"]) .resume .dates {
+      color: color-mix(in oklab, var(--primary) 74%, var(--winter-sky-mid));
+    }
   }
 
-  .resume .dates {
-    color: inherit !important;
+  @media print {
+    html,
+    body {
+      background: #ffffff !important;
+      background-image: none !important;
+      color: #000000 !important;
+      padding: 0 !important;
+      min-height: 0 !important;
+    }
+
+    .resume {
+      background: #ffffff !important;
+      color: #000000 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+
+    .resume a,
+    .resume a:visited {
+      color: #2a5db0 !important;
+      text-decoration: none !important;
+    }
+
+    .resume .dates {
+      color: inherit !important;
+    }
+
+    .resume hr {
+      border: revert !important;
+    }
+
+    .winter-canvas,
+    body::before,
+    body::after {
+      display: none !important;
+    }
   }
 
-  .resume hr {
-    border: revert !important;
-  }
-
-  .winter-canvas,
-  body::before,
-  body::after {
-    display: none !important;
-  }
-}
-
-@media (forced-colors: active) {
-  .winter-canvas,
-  .santa-hat,
-  .socials a::before,
-  body::before,
-  body::after {
-    display: none;
+  @media (forced-colors: active) {
+    .winter-canvas,
+    .santa-hat,
+    .socials a::before,
+    body::before,
+    body::after {
+      display: none;
+    }
   }
 }

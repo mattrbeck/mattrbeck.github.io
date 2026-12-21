@@ -1,88 +1,90 @@
-.personal-info {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  margin-bottom: 1em;
-}
+@layer components {
+  .personal-info {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    margin-bottom: 1em;
+  }
 
-.profile-pic {
-  border-radius: 40%;
-  width: 4em;
-  height: 4em;
-  object-fit: cover;
-  flex-shrink: 0;
-}
+  .profile-pic {
+    border-radius: 40%;
+    width: 4em;
+    height: 4em;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
 
-.name {
-  font-size: 1.5em;
-  font-weight: 600;
+  .name {
+    font-size: 1.5em;
+    font-weight: 600;
 
-  view-transition-name: name;
-}
+    view-transition-name: name;
+  }
 
-.links {
-  margin-bottom: 1em;
-  display: flex;
-  gap: 1em;
+  .links {
+    margin-bottom: 1em;
+    display: flex;
+    gap: 1em;
 
-  a {
-    text-decoration: underline;
-    text-decoration-color: var(--primary);
+    a {
+      text-decoration: underline;
+      text-decoration-color: var(--primary);
 
-    background: linear-gradient(
-        to left,
-        var(--background) 50%,
-        var(--primary) 50%
-      )
-      right;
-    background-size: 200%;
-    transition:
-      background-position 200ms ease-out,
-      color 200ms ease-out,
-      text-decoration-color 200ms ease-out;
+      background: linear-gradient(
+          to left,
+          var(--background) 50%,
+          var(--primary) 50%
+        )
+        right;
+      background-size: 200%;
+      transition:
+        background-position 200ms ease-out,
+        color 200ms ease-out,
+        text-decoration-color 200ms ease-out;
 
-    &[href="/about/"] {
-      view-transition-name: about;
+      &[href="/about/"] {
+        view-transition-name: about;
+      }
+      &[href="/projects/"] {
+        view-transition-name: projects;
+      }
     }
-    &[href="/projects/"] {
-      view-transition-name: projects;
+
+    a:is(:hover, :focus-visible) {
+      background-position: left;
+      color: var(--background);
     }
   }
 
-  a:is(:hover, :focus-visible) {
-    background-position: left;
-    color: var(--background);
-  }
-}
-
-.socials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3em;
-}
-
-.socials a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-
-  text-decoration: none;
-  border: 1px solid var(--borders);
-  border-radius: 100vmax; /* always rounded */
-  width: fit-content;
-  padding: 0.1em 0.4em;
-  transition: border-color 180ms ease;
-
-  &:is(:hover, :focus-visible) {
-    border-color: var(--primary);
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em;
   }
 
-  svg {
-    width: 1em;
-    height: 1em;
-  }
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
 
-  span {
-    font-size: 0.9em;
+    text-decoration: none;
+    border: 1px solid var(--borders);
+    border-radius: 100vmax; /* always rounded */
+    width: fit-content;
+    padding: 0.1em 0.4em;
+    transition: border-color 180ms ease;
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--primary);
+    }
+
+    svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    span {
+      font-size: 0.9em;
+    }
   }
 }

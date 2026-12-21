@@ -1,7 +1,9 @@
-.about {
-  view-transition-name: about;
-}
+@layer components {
+  .about {
+    view-transition-name: about;
+  }
 
-.content p {
-  padding-top: 1em;
+  .content p {
+    padding-top: 1em;
+  }
 }
