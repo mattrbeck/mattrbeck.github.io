@@ -102,21 +102,17 @@
     };
   }
 
-  function makeCanvas(cls, before) {
-    const c = document.createElement("canvas");
-    c.className = `winter-canvas ${cls}`;
-    c.setAttribute("aria-hidden", "true");
-    if (before) before.parentNode.insertBefore(c, before);
-    else document.body.appendChild(c);
-    return c;
-  }
+  const sky = document.createElement("div");
+  sky.className = "winter-sky";
+  sky.setAttribute("aria-hidden", "true");
+  document.body.prepend(sky);
 
-  const backdrop = document.querySelector(".ride-backdrop");
-  const skyCanvas = makeCanvas("winter-canvas--sky", backdrop);
-  const snowCanvas = makeCanvas("winter-canvas--snow");
-  const sky = skyCanvas.getContext("2d");
+  const snowCanvas = document.createElement("canvas");
+  snowCanvas.className = "winter-canvas";
+  snowCanvas.setAttribute("aria-hidden", "true");
   const g = snowCanvas.getContext("2d");
-  if (!sky || !g) return;
+  if (!g) return;
+  document.body.append(snowCanvas);
 
   const ridges = sampleRidges();
   const ridgeCount = ridges ? ridges.count : 0;
@@ -144,24 +140,15 @@
         .map(([r, x, s], i) => ({ r, x, s, phase: seeded(i, 3) * Math.PI * 2 }))
     : [];
 
-  const stars = Array.from({ length: 48 }, (_, i) => ({
-    x: seeded(i, 1),
-    y: seeded(i, 2) * 0.62,
-    r: 0.6 + seeded(i, 3) * 1.15,
-    phase: seeded(i, 4) * Math.PI * 2,
-    speed: 0.4 + seeded(i, 5) * 0.9,
-    base: 0.25 + seeded(i, 6) * 0.55,
-  }));
-
-  let width = skyCanvas.clientWidth || window.innerWidth;
-  let height = skyCanvas.clientHeight || window.innerHeight;
+  let width = snowCanvas.clientWidth || window.innerWidth;
+  let height = snowCanvas.clientHeight || window.innerHeight;
   let dpr = Math.min(2, window.devicePixelRatio || 1);
   let svgRect = ridges ? ridges.svg.getBoundingClientRect() : null;
   const mainEl = document.querySelector(".main-content, .resume");
   let contentLeft = width * 0.5;
   let contentRight = width * 0.5;
 
-  // Gently soften snow & stars behind the reading column on subpages
+  // Gently soften snow behind the reading column on subpages
   const columnDim = (x) => {
     if (ridges || contentRight <= contentLeft) return 1;
     const dist = x < contentLeft ? contentLeft - x : x > contentRight ? x - contentRight : 0;
@@ -231,27 +218,6 @@
       }
     });
     personalInfo.appendChild(hat);
-  }
-
-  // Offscreen crescent moon so the halo glows cleanly behind the shadow side
-  let moonCanvas = null;
-  function drawCrescent(ctx, x, y, r) {
-    const size = Math.ceil(r * 4);
-    if (!moonCanvas || moonCanvas.width !== size) {
-      moonCanvas = document.createElement("canvas");
-      moonCanvas.width = moonCanvas.height = size;
-      const m = moonCanvas.getContext("2d");
-      const half = size / 2;
-      m.fillStyle = "#f6f0dc";
-      m.beginPath();
-      m.arc(half, half, r, 0, Math.PI * 2);
-      m.fill();
-      m.globalCompositeOperation = "destination-out";
-      m.beginPath();
-      m.arc(half + r * 0.42, half - r * 0.22, r * 0.88, 0, Math.PI * 2);
-      m.fill();
-    }
-    ctx.drawImage(moonCanvas, x - size / 2, y - size / 2);
   }
 
   function drawPine(ctx, x, y, s, sway, isDark) {
@@ -347,7 +313,8 @@
   let elapsed = 0;
   let rafId = null;
   let lastTime = 0;
-  const reducedAtLoad = motionMql.matches;
+  const frameMs = 1000 / 30;
+  let nextFrame = 0;
 
   function render(dt) {
     const isDark = darkMql.matches;
@@ -421,53 +388,14 @@
       }
     }
 
-    // 1. Sky: stars + crescent moon (dark) or soft winter sun (light)
-    sky.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sky.clearRect(0, 0, width, height);
-    const moonX = width * (ridges ? (width < 600 ? 0.82 : 0.84) : 0.9);
-    const moonY = Math.max(58, height * 0.14);
-    const showMoon = ridges || moonX - contentRight > 72;
-    if (isDark) {
-      for (const s of stars) {
-        const sx = s.x * width;
-        const tw = 0.65 + 0.35 * Math.sin(elapsed * s.speed + s.phase);
-        const dim = ridges ? 1 : 0.72 * columnDim(sx);
-        sky.fillStyle = `rgba(226, 238, 255, ${(s.base * tw * dim).toFixed(3)})`;
-        sky.beginPath();
-        sky.arc(sx, s.y * height, s.r, 0, Math.PI * 2);
-        sky.fill();
-      }
-      if (showMoon) {
-        const halo = sky.createRadialGradient(moonX, moonY, 6, moonX, moonY, 72);
-        halo.addColorStop(0, "rgba(244, 238, 218, 0.24)");
-        halo.addColorStop(0.5, "rgba(186, 214, 246, 0.08)");
-        halo.addColorStop(1, "rgba(186, 214, 246, 0)");
-        sky.fillStyle = halo;
-        sky.beginPath();
-        sky.arc(moonX, moonY, 72, 0, Math.PI * 2);
-        sky.fill();
-        drawCrescent(sky, moonX, moonY, 17);
-      }
-    } else if (showMoon) {
-      const sun = sky.createRadialGradient(moonX, moonY, 4, moonX, moonY, 120);
-      sun.addColorStop(0, "rgba(255, 252, 244, 0.95)");
-      sun.addColorStop(0.22, "rgba(255, 248, 232, 0.52)");
-      sun.addColorStop(0.6, "rgba(240, 245, 255, 0.14)");
-      sun.addColorStop(1, "rgba(240, 245, 255, 0)");
-      sky.fillStyle = sun;
-      sky.beginPath();
-      sky.arc(moonX, moonY, 120, 0, Math.PI * 2);
-      sky.fill();
-    }
-
-    // 2. Ridge snowdrifts, pines, flakes, and powder bursts
+    // Ridge snowdrifts, pines, flakes, and powder bursts
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, width, height);
 
     if (ridges && svgRect) {
       for (let r = 0; r < ridgeCount; r++) {
         // Fade snowdrifts & pines in softly alongside ride-backdrop's fill fade
-        const reveal = reducedAtLoad ? 1 : Math.min(1, Math.max(0, (elapsed - (1.1 + r * 0.18)) / 0.95));
+        const reveal = motionMql.matches ? 1 : Math.min(1, Math.max(0, (elapsed - (1.1 + r * 0.18)) / 0.95));
         if (reveal <= 0.01) continue;
         g.save();
         g.globalAlpha = reveal;
@@ -534,11 +462,11 @@
   }
 
   function resize(force = false) {
-    const nextW = skyCanvas.clientWidth || window.innerWidth;
-    const nextH = skyCanvas.clientHeight || window.innerHeight;
+    const nextW = snowCanvas.clientWidth || window.innerWidth;
+    const nextH = snowCanvas.clientHeight || window.innerHeight;
     const nextDpr = Math.min(2, window.devicePixelRatio || 1);
-    // On subpages the canvases use height: 100lvh, so mobile URL-bar collapse
-    // leaves their dimensions unchanged — skip reallocating and clearing them.
+    // On subpages the canvas uses height: 100lvh, so mobile URL-bar collapse
+    // leaves their dimensions unchanged — skip reallocating and clearing it.
     // Still refresh svgRect on the homepage if env(safe-area-inset-bottom)
     // shifted .ride-backdrop vertically without resizing the canvas.
     if (!force && nextW === width && nextH === height && nextDpr === dpr) {
@@ -559,28 +487,32 @@
     width = nextW;
     height = nextH;
     dpr = nextDpr;
-    skyCanvas.width = snowCanvas.width = Math.round(width * dpr);
-    skyCanvas.height = snowCanvas.height = Math.round(height * dpr);
+    snowCanvas.width = Math.round(width * dpr);
+    snowCanvas.height = Math.round(height * dpr);
     if (ridges) svgRect = ridges.svg.getBoundingClientRect();
     if (mainEl) {
       const mr = mainEl.getBoundingClientRect();
       contentLeft = mr.left;
       contentRight = mr.right;
     }
+    sky.classList.toggle("show-orb", Boolean(ridges) || width * 0.9 - contentRight > 72);
     render(0);
   }
 
   function tick(now) {
+    rafId = requestAnimationFrame(tick);
+    if (now < nextFrame) return;
+    // Retain fractional time across frames, but never catch up after a stall.
+    nextFrame = now + frameMs - ((now - nextFrame) % frameMs);
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     render(dt);
-    rafId = requestAnimationFrame(tick);
   }
 
   function syncLoop() {
     const shouldRun = !motionMql.matches && !document.hidden;
     if (shouldRun && rafId === null) {
-      lastTime = performance.now();
+      nextFrame = lastTime = performance.now();
       rafId = requestAnimationFrame(tick);
     } else if (!shouldRun && rafId !== null) {
       cancelAnimationFrame(rafId);

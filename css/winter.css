@@ -97,15 +97,15 @@
     background-size: 100% 100vh;
   }
 
-  /* Size subpage canvases to the large viewport height (100lvh) pinned to the
-     top so mobile browsers' collapsing URL bar doesn't reallocate/jump them. */
+  /* Size the subpage canvas to the large viewport height (100lvh) pinned to the
+     top so mobile browsers' collapsing URL bar doesn't reallocate it. */
   body:not(:has(.ride-backdrop)) .winter-canvas {
     inset: 0 0 auto 0;
     height: 100vh;
     height: 100lvh;
   }
 
-  body:not(:has(.ride-backdrop)) .winter-canvas--snow {
+  body:not(:has(.ride-backdrop)) .winter-canvas {
     z-index: 1;
     opacity: 0.78;
   }
@@ -263,6 +263,7 @@
   }
 
   .winter-canvas {
+    z-index: 4;
     position: fixed;
     inset: 0;
     width: 100%;
@@ -271,12 +272,50 @@
     display: block;
   }
 
-  .winter-canvas--sky {
+  .winter-sky {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
     z-index: 0;
+    --orb-x: 84%;
   }
 
-  .winter-canvas--snow {
-    z-index: 4;
+  @media (max-width: 600px) {
+    .winter-sky { --orb-x: 82%; }
+  }
+
+  body:not(:has(.ride-backdrop)) .winter-sky {
+    --orb-x: 90%;
+    height: 100lvh;
+  }
+
+  .winter-sky.show-orb::after {
+    content: "";
+    position: absolute;
+    top: max(58px, 14%);
+    left: var(--orb-x);
+    transform: translate(-50%, -50%);
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle 120px, #fffcf4f2, #fff8e885 22%, #f0f5ff24 60%, transparent);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .winter-sky::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("/img/stars.svg") center top / cover no-repeat;
+      opacity: 0.7;
+    }
+
+    body:not(:has(.ride-backdrop)) .winter-sky::before { opacity: 0.15; }
+
+    .winter-sky.show-orb::after {
+      background:
+        url("/img/moon.svg") center / 44px no-repeat,
+        radial-gradient(circle 72px, #f4eeda3d, #bad6f614 50%, transparent);
+    }
   }
 
   /* Minimalist Santa hat perched on the 4em profile picture */
@@ -329,8 +368,7 @@
   }
 
   /* Resume page: crisp white US-Letter sheet on the winter sky desk (desktop)
-     and edge-to-edge themed paper on mobile (<= 8.5in). Specificity matches
-     resume-theme.css so winter still wins if JS is disabled. */
+     and edge-to-edge themed paper on mobile (<= 8.5in). */
   @media screen {
     html:not([data-palette="original"]) body:has(.resume) {
       display: flow-root;
@@ -469,6 +507,7 @@
       border: revert !important;
     }
 
+    .winter-sky,
     .winter-canvas,
     body::before,
     body::after {
@@ -477,6 +516,7 @@
   }
 
   @media (forced-colors: active) {
+    .winter-sky,
     .winter-canvas,
     .santa-hat,
     .socials a::before,
