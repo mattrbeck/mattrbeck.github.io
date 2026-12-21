@@ -66,15 +66,22 @@ const relLum = (hex) => {
 };
 const contrast = (y1, y2) => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
 
-function ensureContrast(fg, bgs, target, toward) {
-  let col = fg;
-  const bgLums = bgs.map(relLum);
-  const minR = (c) => {
-    const y = relLum(c);
-    return Math.min(...bgLums.map((b) => contrast(y, b)));
-  };
-  for (let i = 0; i < 10 && minR(col) < target; i++) col = mixHex(col, toward, 0.28);
-  return minR(col) >= target ? col : toward;
+// Find the smallest correction instead of jumping a fixed 28% at the
+// threshold. Callers supply a fallback that already meets the target.
+function adjust(color, toward, passes) {
+  if (passes(color)) return color;
+  let lo = 0, hi = 1, best = toward;
+  for (let i = 0; i < 8; i++) {
+    const t = (lo + hi) / 2;
+    const candidate = mixHex(color, toward, t);
+    if (passes(candidate)) {
+      hi = t;
+      best = candidate;
+    } else {
+      lo = t;
+    }
+  }
+  return best;
 }
 
 const INK_LIGHT = "#f7f5f1";
@@ -255,8 +262,7 @@ function sampleRaw(solar, hour, stops) {
 }
 
 export function materializeFrame(raw) {
-  // Mirror CSS's Subtle blend for the 4 sky stops so we can determine ink polarity,
-  // theme-color, and the 3 contrast-checked reading tokens.
+  // Match the no-script CSS blend before checking the reading colors.
   const midL = toLab(mixHex(raw.sky[1], raw.sky[2], 0.45))[0];
   const darkFactor = crispEase(clamp((0.66 - midL) / 0.16, 0, 1));
   const neutralBase = mixHex("#f9f9fb", "#111116", darkFactor);
@@ -266,22 +272,34 @@ export function materializeFrame(raw) {
   const isDark = worst(INK_LIGHT_Y) > worst(INK_DARK_Y);
   const primary = isDark ? INK_LIGHT : INK_DARK;
 
-  // At twilight neither ink may work everywhere. Move only the offending
-  // stops toward the opposite pole, leaving headroom for the radial glow.
-  const sky = stops.map((c) =>
-    ensureContrast(c, [primary], 5.5, isDark ? "#000000" : "#ffffff")
+  // Test both the bare sky and the strongest sRGB sun overlay at each
+  // stop. This also protects the mobile resume as it scrolls under the sun.
+  const sun = hexToRgb(raw.sun.col);
+  const alpha = Math.round(raw.sun.a * 380) / 1000;
+  const illuminated = (color) => rgbToHex(
+    ...hexToRgb(color).map((v, i) => lerp(v, sun[i], alpha))
   );
-  const resumeLink = ensureContrast(
-    isDark ? mixHex("#8ec2e6", primary, 0.18) : mixHex("#1a4f78", primary, 0.18),
-    sky,
-    5,
-    primary
+  const inkY = relLum(primary);
+  const readable = (bg) => contrast(inkY, relLum(bg)) >= 5;
+  const sky = stops.map((color) =>
+    adjust(color, isDark ? "#000000" : "#ffffff", (bg) =>
+      readable(bg) && readable(illuminated(bg))
+    )
   );
-  const resumeMuted = ensureContrast(
+  const backgrounds = [...sky, ...sky.map(illuminated)].map(relLum);
+  const readableInk = (ink) => {
+    const y = relLum(ink);
+    return backgrounds.every((bg) => contrast(y, bg) >= 4.7);
+  };
+  const resumeLink = adjust(
+    mixHex(isDark ? "#8ec2e6" : "#1a4f78", primary, 0.18),
+    primary,
+    readableInk
+  );
+  const resumeMuted = adjust(
     mixHex(primary, sky[1], isDark ? 0.24 : 0.26),
-    sky,
-    5,
-    primary
+    primary,
+    readableInk
   );
 
   const vars = {
@@ -301,7 +319,7 @@ export function materializeFrame(raw) {
     "--sun-x": `${raw.sun.x.toFixed(1)}%`,
     "--sun-y": `${raw.sun.y.toFixed(1)}%`,
     "--sun-col": raw.sun.col,
-    "--sun-a": `${(raw.sun.a * 38).toFixed(1)}%`,
+    "--sun-a": `${(alpha * 100).toFixed(1)}%`,
     "--sun-outer-a": `${(raw.sun.outer * 38).toFixed(1)}%`,
     "--sun-size": `${raw.sun.size.toFixed(1)}vw`,
     "--stars-opacity": (raw.stars * 0.56).toFixed(3),

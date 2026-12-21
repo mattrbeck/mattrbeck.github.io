@@ -327,8 +327,28 @@
     border-radius: 50%;
     background: var(--background);
     color: var(--primary);
-    font: bold 14px system-ui, sans-serif;
+    display: grid;
+    place-items: center;
     cursor: pointer;
+  }
+
+  .snow-toggle[hidden] { display: none; }
+
+  .snow-toggle::before {
+    content: "";
+    width: 4px;
+    height: 12px;
+    box-sizing: content-box;
+    border-inline: 3px solid;
+  }
+
+  .snow-toggle.paused::before {
+    width: 0;
+    height: 0;
+    margin-left: 3px;
+    border: 7px solid transparent;
+    border-right: 0;
+    border-left: 11px solid;
   }
 
   .santa-hat:disabled {

@@ -528,7 +528,7 @@
     toggle.hidden = motionMql.matches || forcedColors.matches || print.matches;
     toggle.title = paused ? "Resume snowfall" : "Pause snowfall";
     toggle.setAttribute("aria-label", toggle.title);
-    toggle.textContent = paused ? "▶" : "Ⅱ";
+    toggle.classList.toggle("paused", paused);
     hat.disabled = still();
     hat.setAttribute("aria-hidden", String(hat.disabled));
     if (still()) elapsed = Math.max(elapsed, 4);
